@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Processing Login - EV Go</title>
+    <style>
+        body {
+            margin: 0;
+            padding: 0;
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+        .container {
+            text-align: center;
+            color: white;
+        }
+        .spinner {
+            width: 50px;
+            height: 50px;
+            border: 4px solid rgba(255,255,255,0.3);
+            border-top: 4px solid white;
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+            margin: 20px auto;
+        }
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+        h2 {
+            margin-bottom: 10px;
+        }
+        p {
+            opacity: 0.9;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="spinner"></div>
+        <h2>Processing your login...</h2>
+        <p>Please wait while we verify your credentials</p>
+    </div>
+    <script>
+        // Get URL parameters
+        const urlParams = new URLSearchParams(window.location.search);
+        const code = urlParams.get('code');
+        const provider = localStorage.getItem('oauth_provider') || 
+                         (window.location.pathname.includes('google') ? 'google' :
+                          window.location.pathname.includes('apple') ? 'apple' :
+                          window.location.pathname.includes('microsoft') ? 'microsoft' : 'unknown');
+        
+        // Simulate OAuth success (in production, exchange code for user info)
+        setTimeout(() => {
+            // Create user object
+            const user = {
+                id: Date.now(),
+                name: provider.charAt(0).toUpperCase() + provider.slice(1) + ' User',
+                phone: '9876543210',
+                email: `user@${provider}.com`,
+                type: 'user',
+                provider: provider,
+                loginTime: new Date().toISOString()
+            };
+            
+            // Save to localStorage
+            localStorage.setItem('evgo_currentUser', JSON.stringify(user));
+            
+            // Redirect to home
+            window.location.href = '/';
+        }, 2000);
+    </script>
+</body>
+</html>

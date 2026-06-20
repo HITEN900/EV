@@ -1,0 +1,784 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+    <title>EV Go - Register Vehicle</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Poppins', sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .register-container {
+            max-width: 800px;
+            margin: 0 auto;
+        }
+
+        .progress-steps {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 30px;
+            position: relative;
+        }
+
+        .progress-steps::before {
+            content: '';
+            position: absolute;
+            top: 25px;
+            left: 0;
+            right: 0;
+            height: 2px;
+            background: rgba(255,255,255,0.3);
+            z-index: 1;
+        }
+
+        .step {
+            text-align: center;
+            position: relative;
+            z-index: 2;
+            flex: 1;
+        }
+
+        .step-number {
+            width: 50px;
+            height: 50px;
+            background: rgba(255,255,255,0.2);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0 auto 10px;
+            font-weight: 700;
+            font-size: 20px;
+            color: white;
+            position: relative;
+        }
+
+        .step.active .step-number {
+            background: #00b894;
+            box-shadow: 0 0 0 5px rgba(0, 180, 148, 0.3);
+        }
+
+        .step.completed .step-number {
+            background: #00b894;
+        }
+
+        .step.completed .step-number::after {
+            content: '✓';
+            font-size: 24px;
+        }
+
+        .step.completed .step-number span {
+            display: none;
+        }
+
+        .step-label {
+            font-size: 12px;
+            color: white;
+            font-weight: 500;
+        }
+
+        .step.active .step-label {
+            font-weight: 700;
+            color: #00b894;
+        }
+
+        .register-card {
+            background: white;
+            border-radius: 24px;
+            padding: 30px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+            animation: slideUp 0.5s ease;
+        }
+
+        @keyframes slideUp {
+            from {
+                transform: translateY(50px);
+                opacity: 0;
+            }
+            to {
+                transform: translateY(0);
+                opacity: 1;
+            }
+        }
+
+        .section-title {
+            font-size: 20px;
+            font-weight: 700;
+            color: #2d3436;
+            margin-bottom: 20px;
+            padding-bottom: 10px;
+            border-bottom: 2px solid #00b894;
+        }
+
+        .eligibility-box {
+            background: #e8f5e9;
+            border-radius: 16px;
+            padding: 20px;
+            margin-bottom: 25px;
+            border-left: 4px solid #00b894;
+        }
+
+        .eligibility-box h4 {
+            color: #00b894;
+            font-size: 18px;
+            margin-bottom: 15px;
+        }
+
+        .eligibility-list {
+            list-style: none;
+            padding: 0;
+        }
+
+        .eligibility-list li {
+            padding: 8px 0;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-size: 14px;
+        }
+
+        .eligibility-list li i {
+            color: #00b894;
+            width: 20px;
+        }
+
+        .doc-card {
+            background: #f8f9fa;
+            border-radius: 16px;
+            padding: 15px;
+            margin-bottom: 15px;
+            transition: all 0.3s;
+            border: 2px solid transparent;
+        }
+
+        .doc-card:hover {
+            border-color: #00b894;
+            transform: translateX(5px);
+        }
+
+        .doc-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 10px;
+        }
+
+        .doc-title {
+            font-weight: 600;
+            color: #2d3436;
+        }
+
+        .doc-required {
+            font-size: 11px;
+            color: #e74c3c;
+            background: #fee;
+            padding: 2px 8px;
+            border-radius: 20px;
+        }
+
+        .upload-area {
+            border: 2px dashed #bdc3c7;
+            border-radius: 12px;
+            padding: 15px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.3s;
+            background: white;
+        }
+
+        .upload-area:hover {
+            border-color: #00b894;
+            background: #e8f5e9;
+        }
+
+        .upload-area i {
+            font-size: 30px;
+            color: #00b894;
+            margin-bottom: 8px;
+        }
+
+        .upload-area p {
+            margin: 0;
+            font-size: 12px;
+            color: #7f8c8d;
+        }
+
+        .file-name {
+            font-size: 11px;
+            color: #00b894;
+            margin-top: 8px;
+            display: none;
+        }
+
+        .digilocker-btn {
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            border: none;
+            padding: 12px;
+            border-radius: 12px;
+            color: white;
+            font-weight: 600;
+            width: 100%;
+            margin-top: 20px;
+        }
+
+        .digilocker-btn:hover {
+            transform: translateY(-2px);
+        }
+
+        .input-group-custom {
+            margin-bottom: 20px;
+        }
+
+        .input-group-custom label {
+            font-weight: 600;
+            font-size: 14px;
+            color: #2d3436;
+            margin-bottom: 8px;
+            display: block;
+        }
+
+        .input-group-custom input,
+        .input-group-custom select {
+            width: 100%;
+            padding: 12px 15px;
+            border: 2px solid #e0e0e0;
+            border-radius: 12px;
+            font-size: 14px;
+            transition: all 0.3s;
+            font-family: 'Poppins', sans-serif;
+        }
+
+        .input-group-custom input:focus,
+        .input-group-custom select:focus {
+            outline: none;
+            border-color: #00b894;
+        }
+
+        .btn-next {
+            width: 100%;
+            padding: 14px;
+            background: linear-gradient(135deg, #00b894, #00d4a8);
+            border: none;
+            border-radius: 12px;
+            color: white;
+            font-weight: 700;
+            font-size: 16px;
+            margin-top: 20px;
+        }
+
+        .btn-prev {
+            background: #bdc3c7;
+            margin-top: 0;
+        }
+
+        .bank-details {
+            background: #f8f9fa;
+            border-radius: 16px;
+            padding: 20px;
+            margin-top: 20px;
+        }
+
+        .selfie-preview {
+            width: 120px;
+            height: 120px;
+            border-radius: 50%;
+            background: #f0f0f0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0 auto 15px;
+            cursor: pointer;
+            overflow: hidden;
+        }
+
+        .selfie-preview img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        .verification-badge {
+            display: inline-block;
+            padding: 4px 12px;
+            border-radius: 20px;
+            font-size: 11px;
+            font-weight: 600;
+            margin-left: 10px;
+        }
+
+        .verified {
+            background: #d4edda;
+            color: #155724;
+        }
+
+        .pending {
+            background: #fff3cd;
+            color: #856404;
+        }
+
+        @media (max-width: 768px) {
+            .register-card {
+                padding: 20px;
+            }
+            .step-number {
+                width: 40px;
+                height: 40px;
+                font-size: 16px;
+            }
+            .step-label {
+                font-size: 10px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="register-container">
+        <!-- Progress Steps -->
+        <div class="progress-steps">
+            <div class="step active" id="step1">
+                <div class="step-number"><span>1</span></div>
+                <div class="step-label">Eligibility & Documents</div>
+            </div>
+            <div class="step" id="step2">
+                <div class="step-number"><span>2</span></div>
+                <div class="step-label">Vehicle Details</div>
+            </div>
+            <div class="step" id="step3">
+                <div class="step-number"><span>3</span></div>
+                <div class="step-label">Bank & Verification</div>
+            </div>
+        </div>
+
+        <!-- Form Card -->
+        <div class="register-card">
+            <!-- Step 1: Eligibility & Documents -->
+            <div id="step1-content">
+                <div class="section-title">
+                    <i class="fas fa-check-circle" style="color: #00b894;"></i> Eligibility Criteria
+                </div>
+                
+                <div class="eligibility-box">
+                    <h4><i class="fas fa-clipboard-list"></i> Requirements</h4>
+                    <ul class="eligibility-list">
+                        <li><i class="fas fa-check-circle"></i> Minimum age of 18 years</li>
+                        <li><i class="fas fa-check-circle"></i> Must own or have access to an EV in good working condition</li>
+                        <li><i class="fas fa-check-circle"></i> Valid driving license is mandatory</li>
+                        <li><i class="fas fa-check-circle"></i> Vehicle insurance must be active</li>
+                        <li><i class="fas fa-check-circle"></i> Pollution Under Control (PUC) certificate required</li>
+                    </ul>
+                </div>
+
+                <div class="section-title">
+                    <i class="fas fa-file-alt"></i> Documents Required
+                </div>
+
+                <!-- Aadhaar Card -->
+                <div class="doc-card" id="doc-aadhaar">
+                    <div class="doc-header">
+                        <span class="doc-title"><i class="fas fa-id-card"></i> Aadhaar Card</span>
+                        <span class="doc-required">Required</span>
+                    </div>
+                    <div class="upload-area" onclick="document.getElementById('aadhaar-input').click()">
+                        <i class="fas fa-cloud-upload-alt"></i>
+                        <p>Click to upload Aadhaar Card</p>
+                        <p class="text-muted" style="font-size: 10px;">JPG, PNG or PDF (Max 5MB)</p>
+                    </div>
+                    <input type="file" id="aadhaar-input" style="display: none;" accept="image/*,.pdf">
+                    <div class="file-name" id="aadhaar-name"></div>
+                    <button class="btn btn-sm btn-outline-success mt-2" onclick="verifyDigilocker('aadhaar')" style="border-radius: 20px;">
+                        <i class="fas fa-digilocker"></i> Verify via Digilocker
+                    </button>
+                </div>
+
+                <!-- Driving License -->
+                <div class="doc-card" id="doc-license">
+                    <div class="doc-header">
+                        <span class="doc-title"><i class="fas fa-id-card"></i> Driving License</span>
+                        <span class="doc-required">Required</span>
+                    </div>
+                    <div class="upload-area" onclick="document.getElementById('license-input').click()">
+                        <i class="fas fa-cloud-upload-alt"></i>
+                        <p>Click to upload Driving License</p>
+                        <p class="text-muted" style="font-size: 10px;">Front & Back side (JPG, PNG or PDF)</p>
+                    </div>
+                    <input type="file" id="license-input" style="display: none;" accept="image/*,.pdf">
+                    <div class="file-name" id="license-name"></div>
+                    <button class="btn btn-sm btn-outline-success mt-2" onclick="verifyDigilocker('license')" style="border-radius: 20px;">
+                        <i class="fas fa-digilocker"></i> Verify via Digilocker
+                    </button>
+                </div>
+
+                <!-- Voter ID (Optional) -->
+                <div class="doc-card" id="doc-voter">
+                    <div class="doc-header">
+                        <span class="doc-title"><i class="fas fa-id-card"></i> Voter ID Card</span>
+                        <span class="doc-required" style="background: #e8f5e9; color: #00b894;">Optional</span>
+                    </div>
+                    <div class="upload-area" onclick="document.getElementById('voter-input').click()">
+                        <i class="fas fa-cloud-upload-alt"></i>
+                        <p>Click to upload Voter ID (Optional)</p>
+                    </div>
+                    <input type="file" id="voter-input" style="display: none;" accept="image/*,.pdf">
+                    <div class="file-name" id="voter-name"></div>
+                </div>
+
+                <div class="alert alert-info mt-3" style="border-radius: 12px;">
+                    <i class="fas fa-info-circle"></i> <strong>Note:</strong> If the vehicle's RC is not in your name, you can still register by providing a copy of the owner's ID proof.
+                </div>
+
+                <button class="btn-next" onclick="nextStep(2)">
+                    Next: Vehicle Details <i class="fas fa-arrow-right"></i>
+                </button>
+            </div>
+
+            <!-- Step 2: Vehicle Details -->
+            <div id="step2-content" style="display: none;">
+                <div class="section-title">
+                    <i class="fas fa-motorcycle"></i> Vehicle Information
+                </div>
+
+                <div class="input-group-custom">
+                    <label><i class="fas fa-tag"></i> Vehicle Type</label>
+                    <select id="vehicle-type">
+                        <option value="bike">EV Bike (2 Wheeler)</option>
+                        <option value="scooty">EV Scooty (2 Wheeler)</option>
+                        <option value="auto">EV Auto (3 Wheeler)</option>
+                        <option value="cab">EV Cab (4 Wheeler)</option>
+                    </select>
+                </div>
+
+                <div class="input-group-custom">
+                    <label><i class="fas fa-hashtag"></i> Vehicle Number</label>
+                    <input type="text" id="vehicle-number" placeholder="e.g., OD 02 AB 1234">
+                </div>
+
+                <div class="input-group-custom">
+                    <label><i class="fas fa-car"></i> Vehicle Model</label>
+                    <input type="text" id="vehicle-model" placeholder="e.g., Ola S1, Ather 450X, Tata Nexon EV">
+                </div>
+
+                <div class="input-group-custom">
+                    <label><i class="fas fa-calendar"></i> Manufacturing Year</label>
+                    <input type="number" id="vehicle-year" placeholder="e.g., 2023">
+                </div>
+
+                <!-- RC Document -->
+                <div class="doc-card">
+                    <div class="doc-header">
+                        <span class="doc-title"><i class="fas fa-file"></i> Registration Certificate (RC)</span>
+                        <span class="doc-required">Required</span>
+                    </div>
+                    <div class="upload-area" onclick="document.getElementById('rc-input').click()">
+                        <i class="fas fa-cloud-upload-alt"></i>
+                        <p>Click to upload RC Book</p>
+                    </div>
+                    <input type="file" id="rc-input" style="display: none;" accept="image/*,.pdf">
+                    <div class="file-name" id="rc-name"></div>
+                    <button class="btn btn-sm btn-outline-success mt-2" onclick="verifyDigilocker('rc')" style="border-radius: 20px;">
+                        <i class="fas fa-digilocker"></i> Fetch from Digilocker
+                    </button>
+                </div>
+
+                <!-- Insurance -->
+                <div class="doc-card">
+                    <div class="doc-header">
+                        <span class="doc-title"><i class="fas fa-shield-alt"></i> Insurance Papers</span>
+                        <span class="doc-required">Required</span>
+                    </div>
+                    <div class="upload-area" onclick="document.getElementById('insurance-input').click()">
+                        <i class="fas fa-cloud-upload-alt"></i>
+                        <p>Click to upload Insurance Document</p>
+                    </div>
+                    <input type="file" id="insurance-input" style="display: none;" accept="image/*,.pdf">
+                    <div class="file-name" id="insurance-name"></div>
+                </div>
+
+                <!-- PUC Certificate -->
+                <div class="doc-card">
+                    <div class="doc-header">
+                        <span class="doc-title"><i class="fas fa-leaf"></i> PUC Certificate</span>
+                        <span class="doc-required">Required</span>
+                    </div>
+                    <div class="upload-area" onclick="document.getElementById('puc-input').click()">
+                        <i class="fas fa-cloud-upload-alt"></i>
+                        <p>Click to upload Pollution Under Control Certificate</p>
+                    </div>
+                    <input type="file" id="puc-input" style="display: none;" accept="image/*,.pdf">
+                    <div class="file-name" id="puc-name"></div>
+                </div>
+
+                <div class="row mt-3">
+                    <div class="col-6">
+                        <button class="btn-next btn-prev" onclick="prevStep(1)">
+                            <i class="fas fa-arrow-left"></i> Back
+                        </button>
+                    </div>
+                    <div class="col-6">
+                        <button class="btn-next" onclick="nextStep(3)">
+                            Next: Bank Details <i class="fas fa-arrow-right"></i>
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Step 3: Bank & Verification -->
+            <div id="step3-content" style="display: none;">
+                <div class="section-title">
+                    <i class="fas fa-bank"></i> Bank Details
+                </div>
+
+                <!-- Instant Selfie -->
+                <div class="text-center mb-4">
+                    <div class="selfie-preview" id="selfie-preview" onclick="captureSelfie()">
+                        <i class="fas fa-camera" style="font-size: 40px; color: #bdc3c7;"></i>
+                    </div>
+                    <p class="text-muted small">Click to capture instant selfie</p>
+                    <input type="file" id="selfie-input" style="display: none;" accept="image/*" capture="camera">
+                </div>
+
+                <!-- Cover Photo -->
+                <div class="doc-card">
+                    <div class="doc-header">
+                        <span class="doc-title"><i class="fas fa-image"></i> Cover Photo</span>
+                        <span class="doc-required">Required</span>
+                    </div>
+                    <div class="upload-area" onclick="document.getElementById('cover-input').click()">
+                        <i class="fas fa-cloud-upload-alt"></i>
+                        <p>Upload profile cover photo</p>
+                    </div>
+                    <input type="file" id="cover-input" style="display: none;" accept="image/*">
+                    <div class="file-name" id="cover-name"></div>
+                </div>
+
+                <div class="bank-details">
+                    <div class="input-group-custom">
+                        <label><i class="fas fa-university"></i> Bank Name</label>
+                        <input type="text" id="bank-name" placeholder="e.g., State Bank of India">
+                    </div>
+
+                    <div class="input-group-custom">
+                        <label><i class="fas fa-credit-card"></i> Account Number</label>
+                        <input type="text" id="account-number" placeholder="Enter your account number">
+                    </div>
+
+                    <div class="input-group-custom">
+                        <label><i class="fas fa-code"></i> IFSC Code</label>
+                        <input type="text" id="ifsc-code" placeholder="e.g., SBIN0001234">
+                    </div>
+
+                    <div class="input-group-custom">
+                        <label><i class="fas fa-user"></i> Account Holder Name</label>
+                        <input type="text" id="holder-name" placeholder="As per bank records">
+                    </div>
+
+                    <div class="input-group-custom">
+                        <label><i class="fas fa-mobile-alt"></i> UPI ID (Optional)</label>
+                        <input type="text" id="upi-id" placeholder="e.g., username@okhdfcbank">
+                    </div>
+                </div>
+
+                <div class="alert alert-warning mt-3" style="border-radius: 12px;">
+                    <i class="fas fa-shield-alt"></i> <strong>Verification Pending:</strong> Your documents will be verified by our team within 24-48 hours.
+                </div>
+
+                <div class="row mt-3">
+                    <div class="col-6">
+                        <button class="btn-next btn-prev" onclick="prevStep(2)">
+                            <i class="fas fa-arrow-left"></i> Back
+                        </button>
+                    </div>
+                    <div class="col-6">
+                        <button class="btn-next" onclick="submitRegistration()">
+                            <i class="fas fa-check-circle"></i> Submit Registration
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let currentStep = 1;
+        let uploadedDocs = {
+            aadhaar: false,
+            license: false,
+            rc: false,
+            insurance: false,
+            puc: false,
+            selfie: false
+        };
+
+        // File upload handlers
+        function setupFileUpload(inputId, nameId, docKey) {
+            document.getElementById(inputId).addEventListener('change', function(e) {
+                if (e.target.files[0]) {
+                    const fileName = e.target.files[0].name;
+                    document.getElementById(nameId).innerHTML = `<i class="fas fa-check-circle"></i> ${fileName}`;
+                    document.getElementById(nameId).style.display = 'block';
+                    uploadedDocs[docKey] = true;
+                    
+                    // Mark document as verified
+                    const docCard = document.getElementById(`doc-${docKey}`);
+                    if (docCard) {
+                        const header = docCard.querySelector('.doc-header');
+                        const verifiedBadge = document.createElement('span');
+                        verifiedBadge.className = 'verification-badge verified';
+                        verifiedBadge.innerHTML = '<i class="fas fa-check"></i> Uploaded';
+                        header.appendChild(verifiedBadge);
+                    }
+                }
+            });
+        }
+
+        setupFileUpload('aadhaar-input', 'aadhaar-name', 'aadhaar');
+        setupFileUpload('license-input', 'license-name', 'license');
+        setupFileUpload('voter-input', 'voter-name', 'voter');
+        setupFileUpload('rc-input', 'rc-name', 'rc');
+        setupFileUpload('insurance-input', 'insurance-name', 'insurance');
+        setupFileUpload('puc-input', 'puc-name', 'puc');
+        setupFileUpload('cover-input', 'cover-name', 'cover');
+
+        // Selfie capture
+        function captureSelfie() {
+            document.getElementById('selfie-input').click();
+        }
+
+        document.getElementById('selfie-input').addEventListener('change', function(e) {
+            if (e.target.files[0]) {
+                const reader = new FileReader();
+                reader.onload = function(event) {
+                    const preview = document.getElementById('selfie-preview');
+                    preview.innerHTML = `<img src="${event.target.result}" style="width: 100%; height: 100%; object-fit: cover;">`;
+                    uploadedDocs.selfie = true;
+                };
+                reader.readAsDataURL(e.target.files[0]);
+            }
+        });
+
+        // Digilocker Verification
+        function verifyDigilocker(docType) {
+            let docName = '';
+            switch(docType) {
+                case 'aadhaar': docName = 'Aadhaar Card'; break;
+                case 'license': docName = 'Driving License'; break;
+                case 'rc': docName = 'Vehicle RC'; break;
+            }
+            
+            // Simulate Digilocker API call
+            alert(`🔐 Connecting to Digilocker...\n\nPlease authenticate to fetch your ${docName}.\n\nDemo: Verification successful! Document has been fetched and verified.`);
+            
+            // Mark as verified
+            uploadedDocs[docType] = true;
+            const docCard = document.getElementById(`doc-${docType}`);
+            if (docCard) {
+                const header = docCard.querySelector('.doc-header');
+                const existingBadge = header.querySelector('.verification-badge');
+                if (existingBadge) existingBadge.remove();
+                const verifiedBadge = document.createElement('span');
+                verifiedBadge.className = 'verification-badge verified';
+                verifiedBadge.innerHTML = '<i class="fas fa-check-circle"></i> Digilocker Verified';
+                header.appendChild(verifiedBadge);
+            }
+        }
+
+        // Navigation
+        function nextStep(step) {
+            if (step === 2) {
+                // Validate step 1
+                if (!uploadedDocs.aadhaar || !uploadedDocs.license) {
+                    alert('Please upload Aadhaar Card and Driving License to continue.');
+                    return;
+                }
+            }
+            
+            if (step === 3) {
+                // Validate step 2
+                if (!uploadedDocs.rc || !uploadedDocs.insurance || !uploadedDocs.puc) {
+                    alert('Please upload RC Book, Insurance, and PUC Certificate to continue.');
+                    return;
+                }
+            }
+            
+            document.getElementById(`step${currentStep}-content`).style.display = 'none';
+            document.getElementById(`step${step}-content`).style.display = 'block';
+            
+            document.getElementById(`step${currentStep}`).classList.remove('active');
+            document.getElementById(`step${step}`).classList.add('active');
+            
+            if (step > currentStep) {
+                document.getElementById(`step${currentStep}`).classList.add('completed');
+            }
+            
+            currentStep = step;
+        }
+
+        function prevStep(step) {
+            document.getElementById(`step${currentStep}-content`).style.display = 'none';
+            document.getElementById(`step${step}-content`).style.display = 'block';
+            
+            document.getElementById(`step${currentStep}`).classList.remove('active', 'completed');
+            document.getElementById(`step${step}`).classList.add('active');
+            
+            currentStep = step;
+        }
+
+        // Submit Registration
+        function submitRegistration() {
+            const vehicleNumber = document.getElementById('vehicle-number').value;
+            const vehicleModel = document.getElementById('vehicle-model').value;
+            const bankName = document.getElementById('bank-name').value;
+            const accountNumber = document.getElementById('account-number').value;
+            
+            if (!vehicleNumber || !vehicleModel) {
+                alert('Please fill all vehicle details.');
+                return;
+            }
+            
+            if (!bankName || !accountNumber) {
+                alert('Please fill bank details.');
+                return;
+            }
+            
+            if (!uploadedDocs.selfie) {
+                alert('Please capture an instant selfie.');
+                return;
+            }
+            
+            // Collect all data
+            const registrationData = {
+                vehicleType: document.getElementById('vehicle-type').value,
+                vehicleNumber: vehicleNumber,
+                vehicleModel: vehicleModel,
+                vehicleYear: document.getElementById('vehicle-year').value,
+                bankName: bankName,
+                accountNumber: accountNumber,
+                ifscCode: document.getElementById('ifsc-code').value,
+                holderName: document.getElementById('holder-name').value,
+                upiId: document.getElementById('upi-id').value,
+                documents: uploadedDocs
+            };
+            
+            console.log('Registration Data:', registrationData);
+            
+            // Show success message
+            alert(`✅ Registration Submitted Successfully!\n\nVehicle: ${vehicleNumber}\nModel: ${vehicleModel}\n\n📋 Your documents are under verification.\n⏱️ Expected verification time: 24-48 hours.\n\nYou will receive a confirmation email once verified.\n\nThank you for joining EV Go! 🚗⚡`);
+            
+            // Redirect to home
+            window.location.href = '/';
+        }
+    </script>
+</body>
+</html>

@@ -1,0 +1,404 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+    <title>EV Go - India's 1st 100% Electric Ride Sharing</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { font-family: 'Inter', sans-serif; background: #f8f9fc; overflow-x: hidden; padding-bottom: 70px; }
+        
+        .navbar {
+            background: white;
+            padding: 15px 5%;
+            box-shadow: 0 2px 20px rgba(0,0,0,0.08);
+            position: fixed;
+            top: 0;
+            width: 100%;
+            z-index: 1000;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .logo { display: flex; align-items: center; gap: 10px; }
+        .logo-icon {
+            width: 42px;
+            height: 42px;
+            background: linear-gradient(135deg, #00b894, #00d4a8);
+            border-radius: 14px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            animation: pulse 2s infinite;
+        }
+        @keyframes pulse {
+            0% { box-shadow: 0 0 0 0 rgba(0, 180, 148, 0.4); }
+            70% { box-shadow: 0 0 0 12px rgba(0, 180, 148, 0); }
+            100% { box-shadow: 0 0 0 0 rgba(0, 180, 148, 0); }
+        }
+        .logo-icon i { font-size: 24px; color: white; }
+        .logo-text { font-size: 26px; font-weight: 800; background: linear-gradient(135deg, #00b894, #00d4a8); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
+        .logo-tag { font-size: 11px; font-weight: 600; background: #e8f5e9; color: #00b894; padding: 4px 8px; border-radius: 20px; margin-left: 8px; }
+
+        .nav-buttons { display: flex; gap: 12px; align-items: center; }
+        .mobile-menu-btn { display: none; background: none; border: none; font-size: 26px; color: #00b894; cursor: pointer; padding: 8px; }
+        .btn-login { background: transparent; border: 2px solid #00b894; color: #00b894; padding: 8px 24px; border-radius: 40px; font-weight: 600; transition: all 0.3s; font-size: 14px; }
+        .btn-login:hover { background: #00b894; color: white; transform: translateY(-2px); }
+        .btn-register { background: linear-gradient(135deg, #00b894, #00d4a8); border: none; color: white; padding: 8px 24px; border-radius: 40px; font-weight: 600; transition: all 0.3s; font-size: 14px; }
+        .btn-register:hover { transform: translateY(-2px); box-shadow: 0 5px 15px rgba(0, 180, 148, 0.4); }
+        .user-info { display: flex; align-items: center; gap: 12px; background: #e8f5e9; padding: 8px 20px; border-radius: 40px; }
+        .user-info i { font-size: 22px; color: #00b894; }
+        .user-info span { font-weight: 600; color: #2d3436; font-size: 14px; }
+        .btn-logout { background: #dc3545; border: none; color: white; padding: 8px 20px; border-radius: 40px; font-weight: 600; transition: all 0.3s; font-size: 14px; }
+        .btn-logout:hover { transform: translateY(-2px); }
+
+        .main-container { margin-top: 85px; padding: 20px 5%; }
+        .hero-section { display: flex; gap: 40px; margin-bottom: 50px; flex-wrap: wrap; }
+        .booking-card { flex: 1.2; background: white; border-radius: 32px; box-shadow: 0 10px 40px rgba(0,0,0,0.08); overflow: hidden; }
+        .booking-header { background: linear-gradient(135deg, #00b894, #00d4a8); padding: 24px; color: white; }
+        .booking-header h3 { font-size: 20px; margin: 0; font-weight: 700; }
+        .booking-header p { font-size: 13px; margin: 5px 0 0; opacity: 0.9; }
+        .booking-body { padding: 25px; }
+        .map-wrapper { flex: 1.8; border-radius: 32px; overflow: hidden; box-shadow: 0 10px 40px rgba(0,0,0,0.08); min-height: 550px; }
+        #map { height: 100%; width: 100%; min-height: 550px; }
+
+        .vehicle-selector { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; margin-bottom: 25px; }
+        .vehicle-card { text-align: center; padding: 14px 8px; border-radius: 20px; cursor: pointer; transition: all 0.3s; border: 2px solid #e0e0e0; background: white; }
+        .vehicle-card:hover { transform: translateY(-5px); border-color: #00b894; }
+        .vehicle-card.active { background: linear-gradient(135deg, #00b894, #00d4a8); border-color: #00b894; color: white; }
+        .vehicle-card i { font-size: 28px; margin-bottom: 8px; display: block; }
+        .vehicle-card span { display: block; font-size: 13px; font-weight: 600; }
+        .vehicle-card small { font-size: 10px; opacity: 0.8; }
+
+        .location-group { margin-bottom: 18px; position: relative; }
+        .location-label { font-size: 13px; font-weight: 600; color: #2d3436; margin-bottom: 8px; display: flex; align-items: center; gap: 8px; }
+        .location-input-wrapper { display: flex; align-items: center; background: #f8f9fa; border-radius: 20px; padding: 5px 18px; border: 2px solid #e0e0e0; transition: all 0.3s; }
+        .location-input-wrapper:focus-within { border-color: #00b894; background: white; }
+        .location-input-wrapper i { color: #00b894; font-size: 18px; margin-right: 12px; }
+        .location-input-wrapper input { flex: 1; border: none; background: transparent; padding: 14px 0; font-size: 14px; outline: none; font-family: 'Inter', sans-serif; }
+
+        .suggestions { position: absolute; top: 100%; left: 0; right: 0; background: white; border-radius: 16px; box-shadow: 0 10px 30px rgba(0,0,0,0.15); z-index: 1000; max-height: 250px; overflow-y: auto; display: none; }
+        .suggestion-item { padding: 12px 16px; cursor: pointer; transition: background 0.3s; display: flex; align-items: center; gap: 12px; border-bottom: 1px solid #f0f0f0; }
+        .suggestion-item:hover { background: #e8f5e9; }
+        .suggestion-item i { color: #00b894; width: 20px; }
+
+        .fare-card { background: linear-gradient(135deg, #f8f9fa, #e8f5e9); border-radius: 20px; padding: 18px; margin: 20px 0; }
+        .fare-row { display: flex; justify-content: space-between; margin-bottom: 12px; font-size: 14px; }
+        .fare-total { border-top: 2px solid #ddd; padding-top: 12px; margin-top: 12px; font-size: 18px; font-weight: 700; color: #00b894; }
+        .extra-charge { color: #e67e22; font-weight: 600; }
+
+        .btn-request { width: 100%; padding: 16px; background: linear-gradient(135deg, #00b894, #00d4a8); border: none; border-radius: 30px; color: white; font-weight: 700; font-size: 16px; transition: all 0.3s; margin-top: 10px; cursor: pointer; }
+        .btn-request:hover { transform: translateY(-2px); box-shadow: 0 8px 25px rgba(0, 180, 148, 0.4); }
+
+        .quick-locations { margin-top: 20px; }
+        .quick-location { padding: 12px; background: #f8f9fa; border-radius: 16px; margin-bottom: 10px; cursor: pointer; transition: all 0.3s; display: flex; align-items: center; gap: 12px; }
+        .quick-location:hover { background: #e8f5e9; transform: translateX(5px); }
+        .quick-location i { color: #00b894; font-size: 18px; }
+
+        .services-section { margin-top: 60px; padding: 40px 0; }
+        .section-title { text-align: center; margin-bottom: 40px; }
+        .section-title h2 { font-size: 32px; font-weight: 800; color: #2d3436; margin-bottom: 10px; }
+        .section-title p { color: #7f8c8d; font-size: 16px; }
+        .services-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 25px; }
+        .service-card { background: white; border-radius: 24px; padding: 30px; text-align: center; transition: all 0.3s; box-shadow: 0 5px 20px rgba(0,0,0,0.05); cursor: pointer; }
+        .service-card:hover { transform: translateY(-8px); box-shadow: 0 15px 35px rgba(0, 180, 148, 0.15); }
+        .service-icon { width: 80px; height: 80px; background: linear-gradient(135deg, #e8f5e9, #c8e6d9); border-radius: 25px; display: flex; align-items: center; justify-content: center; margin: 0 auto 20px; }
+        .service-icon i { font-size: 40px; color: #00b894; }
+        .service-card h3 { font-size: 20px; font-weight: 700; margin-bottom: 10px; color: #2d3436; }
+        .service-card p { color: #7f8c8d; font-size: 14px; line-height: 1.6; }
+        .service-price { margin-top: 15px; padding-top: 15px; border-top: 1px solid #e0e0e0; font-weight: 700; color: #00b894; }
+
+        .bottom-nav { position: fixed; bottom: 0; left: 0; right: 0; background: white; box-shadow: 0 -2px 20px rgba(0,0,0,0.1); padding: 10px 5%; display: flex; justify-content: space-around; z-index: 999; }
+        .nav-item { text-align: center; padding: 8px 25px; cursor: pointer; transition: all 0.3s; border-radius: 30px; color: #7f8c8d; text-decoration: none; background: transparent; border: none; }
+        .nav-item:hover, .nav-item.active { background: linear-gradient(135deg, #00b894, #00d4a8); color: white; }
+        .nav-item i { font-size: 22px; display: block; margin-bottom: 5px; }
+        .nav-item span { font-size: 11px; font-weight: 600; }
+
+        .mobile-sidebar { position: fixed; top: 0; right: -300px; width: 280px; height: 100%; background: white; box-shadow: -2px 0 20px rgba(0,0,0,0.1); z-index: 2000; transition: right 0.3s ease; padding: 20px; }
+        .mobile-sidebar.open { right: 0; }
+        .sidebar-overlay { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.5); z-index: 1999; display: none; }
+        .sidebar-overlay.open { display: block; }
+
+        @media (max-width: 1024px) {
+            .hero-section { flex-direction: column; }
+            .map-wrapper { min-height: 400px; }
+            #map { min-height: 400px; }
+            .services-grid { grid-template-columns: repeat(2, 1fr); }
+        }
+        @media (max-width: 768px) {
+            .navbar { padding: 12px 4%; }
+            .nav-buttons { display: none; }
+            .mobile-menu-btn { display: block; }
+            .logo-text { font-size: 22px; }
+            .services-grid { grid-template-columns: 1fr; }
+            .section-title h2 { font-size: 26px; }
+            .vehicle-selector { gap: 8px; }
+            .vehicle-card { padding: 10px 5px; }
+            .vehicle-card i { font-size: 22px; }
+            .bottom-nav { padding: 8px 3%; }
+            .nav-item { padding: 6px 15px; }
+            .nav-item i { font-size: 18px; }
+            .nav-item span { font-size: 9px; }
+        }
+    </style>
+</head>
+<body>
+    <nav class="navbar">
+        <div class="logo">
+            <div class="logo-icon"><i class="fas fa-charging-station"></i></div>
+            <div><span class="logo-text">EV Go</span><span class="logo-tag">100% Electric</span></div>
+        </div>
+        <div class="nav-buttons" id="nav-buttons">
+            <button class="btn-login" onclick="window.location.href='/login/'"><i class="fas fa-user"></i> Login</button>
+            <button class="btn-register" onclick="window.location.href='/register/'"><i class="fas fa-user-plus"></i> Register</button>
+        </div>
+        <button class="mobile-menu-btn" onclick="openSidebar()"><i class="fas fa-bars"></i></button>
+    </nav>
+
+    <div class="sidebar-overlay" id="sidebarOverlay" onclick="closeSidebar()"></div>
+    <div class="mobile-sidebar" id="mobileSidebar">
+        <div class="d-flex justify-content-between align-items-center pb-3 border-bottom mb-3">
+            <h4 class="text-success">EV Go</h4>
+            <button class="btn-close" onclick="closeSidebar()"></button>
+        </div>
+        <div class="d-flex flex-column gap-2" id="sidebarMenu"></div>
+    </div>
+
+    <div class="main-container">
+        <div class="hero-section">
+            <div class="booking-card">
+                <div class="booking-header">
+                    <h3><i class="fas fa-map-marker-alt"></i> Where do you want to go?</h3>
+                    <p>Select pickup & destination on map or type below</p>
+                </div>
+                <div class="booking-body">
+                    <div class="vehicle-selector">
+                        <div class="vehicle-card active" data-type="bike" onclick="selectVehicle('bike')"><i class="fas fa-motorcycle"></i><span>Bike</span><small>₹6/km</small></div>
+                        <div class="vehicle-card" data-type="scooty" onclick="selectVehicle('scooty')"><i class="fas fa-scooter"></i><span>Scooty</span><small>₹6/km</small></div>
+                        <div class="vehicle-card" data-type="auto" onclick="selectVehicle('auto')"><i class="fas fa-car"></i><span>Auto</span><small>₹9/km</small></div>
+                        <div class="vehicle-card" data-type="cab" onclick="selectVehicle('cab')"><i class="fas fa-taxi"></i><span>EV Cab</span><small>₹25/km</small></div>
+                    </div>
+
+                    <div class="location-group">
+                        <div class="location-label"><i class="fas fa-circle text-success"></i> Pickup Location</div>
+                        <div class="location-input-wrapper"><i class="fas fa-map-pin"></i><input type="text" id="pickup-input" placeholder="Enter pickup location or click on map" autocomplete="off"></div>
+                        <div id="pickup-suggestions" class="suggestions"></div>
+                    </div>
+
+                    <div class="location-group">
+                        <div class="location-label"><i class="fas fa-flag-checkered text-danger"></i> Destination</div>
+                        <div class="location-input-wrapper"><i class="fas fa-location-dot"></i><input type="text" id="destination-input" placeholder="Enter destination or click on map" autocomplete="off"></div>
+                        <div id="dest-suggestions" class="suggestions"></div>
+                    </div>
+
+                    <div class="quick-locations">
+                        <div class="quick-location" onclick="setQuickLocation('Biju Patnaik International Airport', 20.2500, 85.8167)"><i class="fas fa-plane"></i><span>✈️ Biju Patnaik Airport</span></div>
+                        <div class="quick-location" onclick="setQuickLocation('Bhubaneswar Railway Station', 20.2961, 85.8245)"><i class="fas fa-train"></i><span>🚂 Bhubaneswar Railway Station</span></div>
+                        <div class="quick-location" onclick="setQuickLocation('Lingaraj Temple', 20.2390, 85.8331)"><i class="fas fa-place-of-worship"></i><span>🛕 Lingaraj Temple</span></div>
+                    </div>
+
+                    <div class="fare-card" id="fare-card" style="display: none;">
+                        <div class="fare-row"><span>📏 Distance:</span><strong id="distance">0 km</strong></div>
+                        <div class="fare-row"><span>💰 Base Fare (₹<span id="rate-per-km">6</span>/km):</span><strong>₹<span id="base-fare">0</span></strong></div>
+                        <div class="fare-row" id="extra-row" style="display: none;"><span class="extra-charge">⚠️ Under 2km Extra (50%):</span><strong class="extra-charge">+₹<span id="extra-charge">0</span></strong></div>
+                        <div class="fare-row" id="discount-row" style="display: none;"><span>🎉 First Ride (10% off):</span><strong class="text-success">-₹<span id="discount">0</span></strong></div>
+                        <div class="fare-row fare-total"><span>💵 Total Fare:</span><strong>₹<span id="total-fare">0</span></strong></div>
+                    </div>
+
+                    <button class="btn-request" id="request-btn" onclick="requestRide()" style="display: none;"><i class="fas fa-search"></i> Request EV Ride</button>
+                    <button class="btn-request" id="select-locations-btn" onclick="alertLocations()" style="background: linear-gradient(135deg, #bdc3c7, #95a5a6);"><i class="fas fa-map-marker-alt"></i> Select Pickup & Destination First</button>
+                </div>
+            </div>
+            <div class="map-wrapper"><div id="map"></div></div>
+        </div>
+
+        <div class="services-section">
+            <div class="section-title"><h2>Our EV Services</h2><p>Eco-friendly, affordable, and convenient electric ride options</p></div>
+            <div class="services-grid">
+                <div class="service-card" onclick="selectVehicle('bike')"><div class="service-icon"><i class="fas fa-motorcycle"></i></div><h3>EV Bike</h3><p>Perfect for solo riders. Quick, affordable, and zero emissions.</p><div class="service-price">Starting at ₹6/km</div></div>
+                <div class="service-card" onclick="selectVehicle('scooty')"><div class="service-icon"><i class="fas fa-scooter"></i></div><h3>EV Scooty</h3><p>Comfortable and easy to ride. Ideal for short commutes.</p><div class="service-price">Starting at ₹6/km</div></div>
+                <div class="service-card" onclick="selectVehicle('auto')"><div class="service-icon"><i class="fas fa-car"></i></div><h3>EV Auto</h3><p>Spacious and comfortable. Perfect for 2-3 passengers.</p><div class="service-price">Starting at ₹9/km</div></div>
+                <div class="service-card" onclick="selectVehicle('cab')"><div class="service-icon"><i class="fas fa-taxi"></i></div><h3>EV Cab</h3><p>Premium electric cabs for family and group travel.</p><div class="service-price">Starting at ₹25/km</div></div>
+            </div>
+        </div>
+
+        <div class="services-section" style="margin-top: 0;">
+            <div class="section-title"><h2>Why Choose EV Go?</h2><p>Experience the future of transportation with our premium features</p></div>
+            <div class="services-grid">
+                <div class="service-card"><div class="service-icon"><i class="fas fa-leaf"></i></div><h3>Zero Emissions</h3><p>100% electric fleet helping reduce carbon footprint.</p></div>
+                <div class="service-card"><div class="service-icon"><i class="fas fa-shield-alt"></i></div><h3>Safe & Secure</h3><p>24/7 support, real-time tracking, and verified drivers.</p></div>
+                <div class="service-card"><div class="service-icon"><i class="fas fa-coins"></i></div><h3>EV Coins Rewards</h3><p>Earn 15 coins per ride and redeem for discounts.</p></div>
+                <div class="service-card"><div class="service-icon"><i class="fas fa-bolt"></i></div><h3>Fast Charging</h3><p>Extensive network of fast-charging stations.</p></div>
+            </div>
+        </div>
+    </div>
+
+    <div class="bottom-nav">
+        <button class="nav-item active" onclick="window.location.href='/'"><i class="fas fa-car-side"></i><span>Ride</span></button>
+        <button class="nav-item" onclick="window.location.href='/services/'"><i class="fas fa-charging-station"></i><span>Services</span></button>
+        <button class="nav-item" onclick="window.location.href='/travel/'"><i class="fas fa-map-marked-alt"></i><span>Travel</span></button>
+        <button class="nav-item" onclick="window.location.href='/profile/'"><i class="fas fa-user-circle"></i><span>Profile</span></button>
+    </div>
+
+    <div class="modal fade" id="rideModal" tabindex="-1" data-bs-backdrop="static"><div class="modal-dialog modal-dialog-centered"><div class="modal-content" style="border-radius: 28px;"><div class="modal-header border-0"><h5 class="modal-title"><i class="fas fa-taxi text-success"></i> Your Ride</h5><button type="button" class="btn-close" data-bs-dismiss="modal"></button></div><div class="modal-body"><div style="background: linear-gradient(135deg, #00b894, #00d4a8); color: white; border-radius: 20px; padding: 25px; text-align: center;"><i class="fas fa-user-circle" style="font-size: 60px;"></i><h3 class="mt-2">Rajesh Kumar</h3><p><i class="fas fa-star"></i> 4.9 ★ (500+ rides)</p><p><i class="fas fa-phone"></i> +91 98765 43210</p><div class="mt-3"><strong>🔐 Pickup OTP</strong><br><span id="ride-otp" style="font-size: 32px; letter-spacing: 8px; font-weight: bold;">123456</span></div></div><div class="mt-4"><div class="progress" style="height: 8px;"><div class="progress-bar" id="ride-progress" style="width: 0%; background: linear-gradient(90deg, #00b894, #00d4a8);"></div></div><p class="text-center mt-2" id="progress-text"><i class="fas fa-spinner fa-spin"></i> Finding nearest driver...</p></div><div id="ride-actions" class="mt-3 text-center"><button class="btn btn-light btn-lg" onclick="shareOTP()" id="share-otp-btn" style="display: none; border-radius: 40px;">🔑 Share OTP & Start Ride</button><button class="btn btn-success btn-lg" onclick="endRide()" id="end-ride-btn" style="display: none; border-radius: 40px;">🏁 End Ride</button></div></div></div></div></div>
+
+    <div class="modal fade" id="paymentModal" tabindex="-1"><div class="modal-dialog modal-dialog-centered"><div class="modal-content" style="border-radius: 28px;"><div class="modal-header border-0"><h5 class="modal-title"><i class="fas fa-wallet text-success"></i> Payment</h5><button type="button" class="btn-close" data-bs-dismiss="modal"></button></div><div class="modal-body text-center"><div style="background: linear-gradient(135deg, #00b894, #00d4a8); color: white; border-radius: 20px; padding: 25px;"><h3>Total Amount</h3><h1 class="display-4">₹<span id="payment-amount">0</span></h1></div><div class="p-4 mt-3" style="background: #f8f9fa; border-radius: 20px;"><i class="fas fa-qrcode" style="font-size: 80px; color: #00b894;"></i><p class="mt-3">Scan QR to pay via UPI</p><small class="text-muted">UPI ID: evgo@okhdfcbank</small></div><button class="btn btn-success w-100 mt-3" onclick="confirmPayment()" style="border-radius: 40px; padding: 14px;">✅ Confirm Payment</button></div></div></div></div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+    <script>
+        let map, selectedVehicle = 'bike', currentUser = null;
+        let pickupLocation = null, destinationLocation = null;
+        let pickupMarker = null, destMarker = null;
+        let rideInterval = null;
+
+        const VEHICLE_RATES = { bike: 6, scooty: 6, auto: 9, cab: 25 };
+        const placesData = {
+            'Biju Patnaik International Airport': { lat: 20.2500, lng: 85.8167, type: 'airport' },
+            'Bhubaneswar Railway Station': { lat: 20.2961, lng: 85.8245, type: 'railway' },
+            'Baramur Stand': { lat: 20.3065, lng: 85.8467, type: 'bus' },
+            'Lingaraj Temple': { lat: 20.2390, lng: 85.8331, type: 'temple' }
+        };
+
+        const savedUser = localStorage.getItem('evgo_currentUser');
+        if (savedUser) { currentUser = JSON.parse(savedUser); updateNavbarForLoggedInUser(); updateSidebarForLoggedInUser(); } 
+        else { updateSidebarForLoggedOutUser(); }
+
+        function updateSidebarForLoggedInUser() { document.getElementById('sidebarMenu').innerHTML = `<div class="text-center p-3 bg-light rounded-3 mb-3"><i class="fas fa-user-circle fa-3x text-success"></i><h6 class="mt-2">${currentUser.name}</h6><small>${currentUser.phone || currentUser.email}</small></div><button class="btn btn-danger w-100" onclick="logout()">Logout</button>`; }
+        function updateSidebarForLoggedOutUser() { document.getElementById('sidebarMenu').innerHTML = `<button class="btn btn-outline-success w-100 mb-2" onclick="window.location.href='/login/'">Login</button><button class="btn btn-success w-100" onclick="window.location.href='/register/'">Register</button>`; }
+        function openSidebar() { document.getElementById('mobileSidebar').classList.add('open'); document.getElementById('sidebarOverlay').classList.add('open'); }
+        function closeSidebar() { document.getElementById('mobileSidebar').classList.remove('open'); document.getElementById('sidebarOverlay').classList.remove('open'); }
+        function alertLocations() { alert('📍 Please select both Pickup and Destination locations!'); }
+
+        function initMap() {
+            if (document.getElementById('map')) {
+                map = L.map('map').setView([20.2961, 85.8245], 13);
+                L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', { attribution: '© OpenStreetMap contributors' }).addTo(map);
+                if (navigator.geolocation) { navigator.geolocation.getCurrentPosition(function(pos) { map.setView([pos.coords.latitude, pos.coords.longitude], 15); L.marker([pos.coords.latitude, pos.coords.longitude]).addTo(map).bindPopup('📍 Your Location').openPopup(); }); }
+                map.on('click', function(e) { if (!pickupLocation) setPickupLocation(e.latlng.lat, e.latlng.lng); else if (!destinationLocation) setDestinationLocation(e.latlng.lat, e.latlng.lng); else alert('✓ Both locations selected!'); });
+            }
+        }
+
+        function setPickupLocation(lat, lng, name = null) {
+            pickupLocation = { lat, lng };
+            if (pickupMarker) map.removeLayer(pickupMarker);
+            pickupMarker = L.marker([lat, lng]).addTo(map).bindPopup('📍 Pickup').openPopup();
+            document.getElementById('pickup-input').value = name ? name : `📍 ${lat.toFixed(4)}, ${lng.toFixed(4)}`;
+            checkBothLocationsSelected();
+        }
+
+        function setDestinationLocation(lat, lng, name = null) {
+            destinationLocation = { lat, lng };
+            if (destMarker) map.removeLayer(destMarker);
+            destMarker = L.marker([lat, lng]).addTo(map).bindPopup('🏁 Destination').openPopup();
+            document.getElementById('destination-input').value = name ? name : `🏁 ${lat.toFixed(4)}, ${lng.toFixed(4)}`;
+            checkBothLocationsSelected();
+        }
+
+        function setQuickLocation(name, lat, lng) {
+            if (!pickupLocation) setPickupLocation(lat, lng, name);
+            else if (!destinationLocation) setDestinationLocation(lat, lng, name);
+            else alert('Both locations already selected!');
+        }
+
+        function checkBothLocationsSelected() {
+            if (pickupLocation && destinationLocation) {
+                calculateFare();
+                document.getElementById('request-btn').style.display = 'block';
+                document.getElementById('select-locations-btn').style.display = 'none';
+            } else {
+                document.getElementById('request-btn').style.display = 'none';
+                document.getElementById('select-locations-btn').style.display = 'block';
+            }
+        }
+
+        function selectVehicle(type) {
+            selectedVehicle = type;
+            document.querySelectorAll('.vehicle-card').forEach(c => c.classList.remove('active'));
+            document.querySelector(`[data-type="${type}"]`).classList.add('active');
+            if (pickupLocation && destinationLocation) calculateFare();
+        }
+
+        function calculateFare() {
+            if (!pickupLocation || !destinationLocation) return;
+            let distance = Math.sqrt(Math.pow(pickupLocation.lat - destinationLocation.lat, 2) + Math.pow(pickupLocation.lng - destinationLocation.lng, 2)) * 111;
+            distance = Math.max(0.5, Math.round(distance * 10) / 10);
+            let rate = VEHICLE_RATES[selectedVehicle];
+            document.getElementById('rate-per-km').innerText = rate;
+            let baseFare = distance * rate;
+            let finalFare = baseFare;
+            if (distance < 2) { finalFare = baseFare * 1.5; document.getElementById('extra-row').style.display = 'flex'; document.getElementById('extra-charge').innerText = Math.round(baseFare * 0.5); } 
+            else { document.getElementById('extra-row').style.display = 'none'; }
+            let discount = 0;
+            if (localStorage.getItem('isFirstRide_' + (currentUser?.phone || '')) === null && currentUser) {
+                discount = Math.round(finalFare * 0.1);
+                finalFare = finalFare - discount;
+                document.getElementById('discount-row').style.display = 'flex';
+                document.getElementById('discount').innerText = discount;
+            } else { document.getElementById('discount-row').style.display = 'none'; }
+            document.getElementById('fare-card').style.display = 'block';
+            document.getElementById('distance').innerHTML = `${distance} km`;
+            document.getElementById('base-fare').innerText = Math.round(baseFare);
+            document.getElementById('total-fare').innerText = Math.round(finalFare);
+            window.currentFare = Math.round(finalFare);
+        }
+
+        function requestRide() {
+            if (!currentUser) { alert('🔐 Please login first!'); window.location.href = '/login/'; return; }
+            if (!pickupLocation || !destinationLocation) { alert('📍 Please select both locations!'); return; }
+            if (confirm(`🚗 Confirm Ride\n\nFrom: ${document.getElementById('pickup-input').value}\nTo: ${document.getElementById('destination-input').value}\nVehicle: ${selectedVehicle.toUpperCase()}\n💰 Fare: ₹${document.getElementById('total-fare').innerText}`)) { showRideTracking(); }
+        }
+
+        function showRideTracking() {
+            const rideModal = new bootstrap.Modal(document.getElementById('rideModal')); rideModal.show();
+            const otp = Math.floor(100000 + Math.random() * 900000);
+            document.getElementById('ride-otp').innerText = otp;
+            window.currentOTP = otp;
+            let progress = 0;
+            const steps = [{ progress: 10, text: '🔍 Finding nearest EV driver...' }, { progress: 30, text: '✅ Driver assigned: Rajesh Kumar (4.9⭐)' }, { progress: 50, text: '🚗 Driver is on the way...' }, { progress: 70, text: '📍 Driver is 2 minutes away' }, { progress: 90, text: '🅿️ Driver has arrived' }, { progress: 100, text: '🎉 Share OTP to start ride' }];
+            let stepIndex = 0;
+            if (rideInterval) clearInterval(rideInterval);
+            rideInterval = setInterval(() => {
+                if (stepIndex < steps.length) {
+                    document.getElementById('ride-progress').style.width = steps[stepIndex].progress + '%';
+                    document.getElementById('progress-text').innerHTML = steps[stepIndex].text;
+                    if (steps[stepIndex].progress >= 90) document.getElementById('share-otp-btn').style.display = 'block';
+                    stepIndex++;
+                } else clearInterval(rideInterval);
+            }, 2000);
+        }
+
+        function shareOTP() { let enteredOtp = prompt('🔐 Enter OTP:'); if (enteredOtp == window.currentOTP) { document.getElementById('share-otp-btn').style.display = 'none'; document.getElementById('end-ride-btn').style.display = 'block'; document.getElementById('progress-text').innerHTML = '⚡ Ride started! Enjoy your journey 🌱'; clearInterval(rideInterval); document.getElementById('ride-progress').style.width = '100%'; } else alert('❌ Invalid OTP!'); }
+        function endRide() { clearInterval(rideInterval); bootstrap.Modal.getInstance(document.getElementById('rideModal')).hide(); const paymentModal = new bootstrap.Modal(document.getElementById('paymentModal')); document.getElementById('payment-amount').innerText = window.currentFare; paymentModal.show(); }
+        function confirmPayment() { bootstrap.Modal.getInstance(document.getElementById('paymentModal')).hide(); alert('✅ Payment Successful!\n\nThank you for choosing EV Go!'); if (currentUser) localStorage.setItem('isFirstRide_' + currentUser.phone, 'used'); resetRide(); }
+        function resetRide() { pickupLocation = null; destinationLocation = null; if (pickupMarker) map.removeLayer(pickupMarker); if (destMarker) map.removeLayer(destMarker); document.getElementById('pickup-input').value = ''; document.getElementById('destination-input').value = ''; document.getElementById('fare-card').style.display = 'none'; checkBothLocationsSelected(); }
+        function updateNavbarForLoggedInUser() { document.getElementById('nav-buttons').innerHTML = `<div class="user-info"><i class="fas fa-user-circle"></i><span>👋 ${currentUser.name}</span></div><button class="btn-logout" onclick="logout()">Logout</button>`; }
+        function logout() { localStorage.removeItem('evgo_currentUser'); location.reload(); }
+
+        function setupAutocomplete(inputId, suggestionsId, isPickup) {
+            const input = document.getElementById(inputId);
+            const suggestions = document.getElementById(suggestionsId);
+            input.addEventListener('input', function(e) {
+                const search = e.target.value.toLowerCase();
+                if (search.length > 1) {
+                    const matches = Object.keys(placesData).filter(p => p.toLowerCase().includes(search));
+                    if (matches.length) {
+                        suggestions.innerHTML = matches.map(m => `<div class="suggestion-item" onclick="selectPlace('${m}', ${isPickup})"><i class="fas fa-map-marker-alt"></i><span>${m}</span></div>`).join('');
+                        suggestions.style.display = 'block';
+                    } else suggestions.style.display = 'none';
+                } else suggestions.style.display = 'none';
+            });
+            document.addEventListener('click', function(e) { if (!input.contains(e.target) && !suggestions.contains(e.target)) suggestions.style.display = 'none'; });
+        }
+        function selectPlace(place, isPickup) { const p = placesData[place]; if (isPickup) setPickupLocation(p.lat, p.lng, place); else setDestinationLocation(p.lat, p.lng, place); document.getElementById(isPickup ? 'pickup-suggestions' : 'dest-suggestions').style.display = 'none'; }
+        setupAutocomplete('pickup-input', 'pickup-suggestions', true);
+        setupAutocomplete('destination-input', 'dest-suggestions', false);
+        window.addEventListener('load', function() { initMap(); setTimeout(() => { if (map) map.invalidateSize(); }, 500); });
+    </script>
+</body>
+</html>

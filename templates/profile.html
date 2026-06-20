@@ -1,0 +1,1197 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+    <title>EV Go - My Profile</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Poppins', sans-serif;
+            background: #f8f9fc;
+            padding-bottom: 70px;
+        }
+
+        .profile-header {
+            background: linear-gradient(135deg, #00b894, #00d4a8);
+            padding: 30px 20px;
+            color: white;
+            position: relative;
+        }
+
+        .back-btn {
+            position: absolute;
+            top: 20px;
+            left: 20px;
+            background: rgba(255,255,255,0.2);
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .back-btn:hover {
+            background: rgba(255,255,255,0.3);
+            transform: scale(1.05);
+        }
+
+        .edit-profile-btn {
+            position: absolute;
+            top: 20px;
+            right: 20px;
+            background: rgba(255,255,255,0.2);
+            padding: 8px 16px;
+            border-radius: 30px;
+            cursor: pointer;
+            transition: all 0.3s;
+            font-size: 14px;
+            font-weight: 600;
+        }
+
+        .edit-profile-btn:hover {
+            background: rgba(255,255,255,0.3);
+            transform: scale(1.05);
+        }
+
+        .profile-avatar {
+            text-align: center;
+            margin-top: 20px;
+            position: relative;
+            cursor: pointer;
+        }
+
+        .profile-avatar img {
+            width: 120px;
+            height: 120px;
+            border-radius: 50%;
+            object-fit: cover;
+            border: 4px solid white;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+            background: white;
+        }
+
+        .profile-avatar i {
+            font-size: 80px;
+            background: white;
+            padding: 20px;
+            border-radius: 50%;
+            color: #00b894;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+        }
+
+        .camera-icon {
+            position: absolute;
+            bottom: 5px;
+            right: 38%;
+            background: #00b894;
+            width: 35px;
+            height: 35px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 14px;
+            cursor: pointer;
+            border: 2px solid white;
+            transition: all 0.3s;
+        }
+
+        .camera-icon:hover {
+            transform: scale(1.1);
+            background: #00947a;
+        }
+
+        .profile-name {
+            text-align: center;
+            margin-top: 15px;
+        }
+
+        .profile-name h2 {
+            font-size: 24px;
+            font-weight: 700;
+            margin-bottom: 5px;
+        }
+
+        .profile-name p {
+            opacity: 0.9;
+            margin-bottom: 0;
+            font-size: 14px;
+        }
+
+        .rating-section {
+            background: white;
+            margin: -20px 20px 20px;
+            border-radius: 20px;
+            padding: 20px;
+            box-shadow: 0 5px 20px rgba(0,0,0,0.08);
+            display: flex;
+            justify-content: space-around;
+            text-align: center;
+        }
+
+        .rating-item {
+            flex: 1;
+        }
+
+        .rating-value {
+            font-size: 28px;
+            font-weight: 700;
+            color: #2d3436;
+        }
+
+        .rating-label {
+            font-size: 12px;
+            color: #7f8c8d;
+            margin-top: 5px;
+        }
+
+        .stars {
+            color: #f1c40f;
+            font-size: 14px;
+            margin-top: 5px;
+        }
+
+        .menu-section {
+            padding: 0 20px;
+        }
+
+        .menu-item {
+            background: white;
+            border-radius: 16px;
+            padding: 16px 20px;
+            margin-bottom: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            cursor: pointer;
+            transition: all 0.3s;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.05);
+        }
+
+        .menu-item:hover {
+            transform: translateX(5px);
+            box-shadow: 0 5px 20px rgba(0,0,0,0.1);
+        }
+
+        .menu-left {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .menu-icon {
+            width: 45px;
+            height: 45px;
+            background: linear-gradient(135deg, #e8f5e9, #c8e6d9);
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #00b894;
+            font-size: 20px;
+        }
+
+        .menu-text h6 {
+            margin: 0;
+            font-weight: 600;
+            color: #2d3436;
+        }
+
+        .menu-text p {
+            margin: 0;
+            font-size: 12px;
+            color: #7f8c8d;
+        }
+
+        .menu-arrow {
+            color: #bdc3c7;
+            font-size: 14px;
+        }
+
+        .badge-new {
+            background: #e74c3c;
+            color: white;
+            font-size: 10px;
+            padding: 2px 8px;
+            border-radius: 20px;
+            margin-left: 8px;
+        }
+
+        .badge-coins {
+            background: #f39c12;
+            color: white;
+            font-size: 11px;
+            padding: 3px 10px;
+            border-radius: 20px;
+            font-weight: 600;
+        }
+
+        .bottom-nav {
+            position: fixed;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            background: white;
+            box-shadow: 0 -2px 15px rgba(0,0,0,0.1);
+            padding: 8px 20px;
+            display: flex;
+            justify-content: space-around;
+            z-index: 999;
+        }
+
+        .nav-item {
+            text-align: center;
+            padding: 6px 25px;
+            cursor: pointer;
+            transition: all 0.3s;
+            border-radius: 25px;
+            color: #7f8c8d;
+            text-decoration: none;
+        }
+
+        .nav-item:hover,
+        .nav-item.active {
+            background: linear-gradient(135deg, #00b894, #00d4a8);
+            color: white;
+        }
+
+        .nav-item i {
+            font-size: 20px;
+            display: block;
+            margin-bottom: 3px;
+        }
+
+        .nav-item span {
+            font-size: 11px;
+            font-weight: 600;
+        }
+
+        /* Modal Styles */
+        .modal-content {
+            border-radius: 24px;
+        }
+
+        .form-control-custom {
+            width: 100%;
+            padding: 12px 15px;
+            border: 2px solid #e0e0e0;
+            border-radius: 12px;
+            font-size: 14px;
+            transition: all 0.3s;
+            font-family: 'Poppins', sans-serif;
+        }
+
+        .form-control-custom:focus {
+            outline: none;
+            border-color: #00b894;
+        }
+
+        .btn-save {
+            background: linear-gradient(135deg, #00b894, #00d4a8);
+            border: none;
+            padding: 12px;
+            border-radius: 12px;
+            color: white;
+            font-weight: 600;
+            width: 100%;
+        }
+
+        .btn-cancel {
+            background: #bdc3c7;
+            border: none;
+            padding: 12px;
+            border-radius: 12px;
+            color: white;
+            font-weight: 600;
+            width: 100%;
+        }
+
+        /* Photo Options Modal */
+        .photo-option {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            padding: 15px;
+            border-bottom: 1px solid #f0f0f0;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .photo-option:hover {
+            background: #f8f9fa;
+            transform: translateX(5px);
+        }
+
+        .photo-option-icon {
+            width: 50px;
+            height: 50px;
+            background: #e8f5e9;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #00b894;
+            font-size: 24px;
+        }
+
+        .photo-option-text h6 {
+            margin: 0;
+            font-weight: 600;
+        }
+
+        .photo-option-text p {
+            margin: 0;
+            font-size: 12px;
+            color: #7f8c8d;
+        }
+
+        /* EV Coins Modal */
+        .coin-card {
+            background: linear-gradient(135deg, #f39c12, #e67e22);
+            border-radius: 20px;
+            padding: 25px;
+            color: white;
+            text-align: center;
+            margin-bottom: 20px;
+        }
+
+        .coin-amount {
+            font-size: 48px;
+            font-weight: 800;
+        }
+
+        .coin-value {
+            font-size: 18px;
+            margin-top: 10px;
+        }
+
+        .earning-item {
+            display: flex;
+            justify-content: space-between;
+            padding: 12px 0;
+            border-bottom: 1px solid #f0f0f0;
+        }
+
+        .earning-item:last-child {
+            border-bottom: none;
+        }
+
+        @media (max-width: 768px) {
+            .profile-header {
+                padding: 20px 15px;
+            }
+            .profile-avatar img {
+                width: 100px;
+                height: 100px;
+            }
+            .profile-avatar i {
+                font-size: 60px;
+                padding: 15px;
+            }
+            .profile-name h2 {
+                font-size: 20px;
+            }
+            .rating-value {
+                font-size: 22px;
+            }
+            .nav-item {
+                padding: 4px 15px;
+            }
+            .nav-item i {
+                font-size: 16px;
+            }
+            .nav-item span {
+                font-size: 9px;
+            }
+            .camera-icon {
+                right: 35%;
+                bottom: 0;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="profile-header">
+        <div class="back-btn" onclick="goBack()">
+            <i class="fas fa-arrow-left"></i>
+        </div>
+        <div class="edit-profile-btn" onclick="openEditModal()">
+            <i class="fas fa-edit"></i> Edit Profile
+        </div>
+        <div class="profile-avatar" id="profileAvatar" onclick="showPhotoOptions()">
+            <img id="profileImage" src="" alt="Profile Photo" style="display: none;">
+            <i id="profileIcon" class="fas fa-user-circle"></i>
+            <div class="camera-icon">
+                <i class="fas fa-camera"></i>
+            </div>
+        </div>
+        <div class="profile-name">
+            <h2 id="userName">Shubra Jeet</h2>
+            <p id="userPhone">+91 95562 27998</p>
+            <p><i class="fas fa-map-marker-alt"></i> <span id="userLocation">Bhubaneswar, Odisha</span></p>
+        </div>
+    </div>
+
+    <div class="rating-section">
+        <div class="rating-item">
+            <div class="rating-value" id="userRating">4.75</div>
+            <div class="stars">
+                <i class="fas fa-star"></i>
+                <i class="fas fa-star"></i>
+                <i class="fas fa-star"></i>
+                <i class="fas fa-star"></i>
+                <i class="fas fa-star-half-alt"></i>
+            </div>
+            <div class="rating-label">My Rating</div>
+        </div>
+        <div class="rating-item">
+            <div class="rating-value" id="totalRides">24</div>
+            <div class="rating-label">Total Rides</div>
+        </div>
+        <div class="rating-item">
+            <div class="rating-value" id="savedCO2">18</div>
+            <div class="rating-label">CO₂ Saved (kg)</div>
+        </div>
+    </div>
+
+    <div class="menu-section">
+        <div class="menu-item" onclick="showHelp()">
+            <div class="menu-left">
+                <div class="menu-icon"><i class="fas fa-question-circle"></i></div>
+                <div class="menu-text">
+                    <h6>Help <span class="badge-new">24/7</span></h6>
+                    <p>Customer support & FAQs</p>
+                </div>
+            </div>
+            <i class="fas fa-chevron-right menu-arrow"></i>
+        </div>
+
+        <div class="menu-item" onclick="showPayment()">
+            <div class="menu-left">
+                <div class="menu-icon"><i class="fas fa-wallet"></i></div>
+                <div class="menu-text">
+                    <h6>Payment</h6>
+                    <p>UPI, Cards, EV Wallet</p>
+                </div>
+            </div>
+            <i class="fas fa-chevron-right menu-arrow"></i>
+        </div>
+
+        <div class="menu-item" onclick="showMyRides()">
+            <div class="menu-left">
+                <div class="menu-icon"><i class="fas fa-history"></i></div>
+                <div class="menu-text">
+                    <h6>My Rides</h6>
+                    <p>View ride history</p>
+                </div>
+            </div>
+            <i class="fas fa-chevron-right menu-arrow"></i>
+        </div>
+
+        <div class="menu-item" onclick="showSafety()">
+            <div class="menu-left">
+                <div class="menu-icon"><i class="fas fa-shield-alt"></i></div>
+                <div class="menu-text">
+                    <h6>Safety</h6>
+                    <p>Emergency & guidelines</p>
+                </div>
+            </div>
+            <i class="fas fa-chevron-right menu-arrow"></i>
+        </div>
+
+        <div class="menu-item" onclick="showReferEarn()">
+            <div class="menu-left">
+                <div class="menu-icon"><i class="fas fa-gift"></i></div>
+                <div class="menu-text">
+                    <h6>Refer and Earn <span class="badge-new">₹50</span></h6>
+                    <p>Invite friends, get rewards</p>
+                </div>
+            </div>
+            <i class="fas fa-chevron-right menu-arrow"></i>
+        </div>
+
+        <div class="menu-item" onclick="showRewards()">
+            <div class="menu-left">
+                <div class="menu-icon"><i class="fas fa-trophy"></i></div>
+                <div class="menu-text">
+                    <h6>My Rewards</h6>
+                    <p>Discount coupons & offers</p>
+                </div>
+            </div>
+            <i class="fas fa-chevron-right menu-arrow"></i>
+        </div>
+
+        <div class="menu-item" onclick="showPowerPass()">
+            <div class="menu-left">
+                <div class="menu-icon"><i class="fas fa-bolt"></i></div>
+                <div class="menu-text">
+                    <h6>Power Pass</h6>
+                    <p>Unlimited rides subscription</p>
+                </div>
+            </div>
+            <i class="fas fa-chevron-right menu-arrow"></i>
+        </div>
+
+        <!-- EV Coins Menu Item with Dynamic Balance -->
+        <div class="menu-item" onclick="showEVCoins()">
+            <div class="menu-left">
+                <div class="menu-icon"><i class="fas fa-coins"></i></div>
+                <div class="menu-text">
+                    <h6>EV Coins <span class="badge-coins" id="evCoinsBadge">0 Coins</span></h6>
+                    <p id="evCoinsValue">₹0 value</p>
+                </div>
+            </div>
+            <i class="fas fa-chevron-right menu-arrow"></i>
+        </div>
+
+        <div class="menu-item" onclick="showNotifications()">
+            <div class="menu-left">
+                <div class="menu-icon"><i class="fas fa-bell"></i></div>
+                <div class="menu-text">
+                    <h6>Notifications</h6>
+                    <p>Manage alerts</p>
+                </div>
+            </div>
+            <i class="fas fa-chevron-right menu-arrow"></i>
+        </div>
+
+        <div class="menu-item" onclick="showSettings()">
+            <div class="menu-left">
+                <div class="menu-icon"><i class="fas fa-cog"></i></div>
+                <div class="menu-text">
+                    <h6>Settings</h6>
+                    <p>App preferences</p>
+                </div>
+            </div>
+            <i class="fas fa-chevron-right menu-arrow"></i>
+        </div>
+
+        <div class="menu-item" onclick="showAbout()">
+            <div class="menu-left">
+                <div class="menu-icon"><i class="fas fa-info-circle"></i></div>
+                <div class="menu-text">
+                    <h6>About EV Go</h6>
+                    <p>Version 1.0.0</p>
+                </div>
+            </div>
+            <i class="fas fa-chevron-right menu-arrow"></i>
+        </div>
+
+        <div class="menu-item" onclick="logout()" style="margin-bottom: 30px;">
+            <div class="menu-left">
+                <div class="menu-icon" style="background: #ffe0e0; color: #dc3545;"><i class="fas fa-sign-out-alt"></i></div>
+                <div class="menu-text">
+                    <h6 style="color: #dc3545;">Logout</h6>
+                    <p>Sign out from your account</p>
+                </div>
+            </div>
+            <i class="fas fa-chevron-right menu-arrow"></i>
+        </div>
+    </div>
+
+    <div class="bottom-nav">
+        <a href="/" class="nav-item">
+            <i class="fas fa-car-side"></i>
+            <span>Ride</span>
+        </a>
+        <div class="nav-item" onclick="showServices()">
+            <i class="fas fa-charging-station"></i>
+            <span>Services</span>
+        </div>
+        <div class="nav-item" onclick="showTravel()">
+            <i class="fas fa-map-marked-alt"></i>
+            <span>Travel</span>
+        </div>
+        <div class="nav-item active">
+            <i class="fas fa-user-circle"></i>
+            <span>Profile</span>
+        </div>
+    </div>
+
+    <!-- Edit Profile Modal -->
+    <div class="modal fade" id="editProfileModal" tabindex="-1" data-bs-backdrop="static">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content">
+                <div class="modal-header border-0">
+                    <h5 class="modal-title"><i class="fas fa-edit text-success"></i> Edit Profile</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                    <div class="mb-3">
+                        <label class="form-label fw-bold">Full Name</label>
+                        <input type="text" class="form-control-custom" id="edit-name" placeholder="Enter your full name">
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label fw-bold">Email Address</label>
+                        <input type="email" class="form-control-custom" id="edit-email" placeholder="Enter your email">
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label fw-bold">Phone Number</label>
+                        <input type="tel" class="form-control-custom" id="edit-phone" placeholder="Enter phone number">
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label fw-bold">Location</label>
+                        <input type="text" class="form-control-custom" id="edit-location" placeholder="Enter your city">
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label fw-bold">Date of Birth</label>
+                        <input type="date" class="form-control-custom" id="edit-dob">
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label fw-bold">Gender</label>
+                        <select class="form-control-custom" id="edit-gender">
+                            <option value="">Select Gender</option>
+                            <option value="Male">Male</option>
+                            <option value="Female">Female</option>
+                            <option value="Other">Other</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="modal-footer border-0">
+                    <button type="button" class="btn-cancel" data-bs-dismiss="modal">Cancel</button>
+                    <button type="button" class="btn-save" onclick="saveProfile()">Save Changes</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Photo Options Modal -->
+    <div class="modal fade" id="photoModal" tabindex="-1">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content">
+                <div class="modal-header border-0">
+                    <h5 class="modal-title"><i class="fas fa-camera text-success"></i> Update Profile Photo</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body p-0">
+                    <div class="photo-option" onclick="uploadFromGallery()">
+                        <div class="photo-option-icon"><i class="fas fa-images"></i></div>
+                        <div class="photo-option-text">
+                            <h6>Choose from Gallery</h6>
+                            <p>Select photo from your device</p>
+                        </div>
+                        <i class="fas fa-chevron-right ms-auto"></i>
+                    </div>
+                    <div class="photo-option" onclick="takePhoto()">
+                        <div class="photo-option-icon"><i class="fas fa-camera"></i></div>
+                        <div class="photo-option-text">
+                            <h6>Take a Selfie</h6>
+                            <p>Use camera to take a photo</p>
+                        </div>
+                        <i class="fas fa-chevron-right ms-auto"></i>
+                    </div>
+                    <div class="photo-option" onclick="removePhoto()" id="removePhotoOption" style="display: none;">
+                        <div class="photo-option-icon" style="background: #ffe0e0; color: #dc3545;"><i class="fas fa-trash-alt"></i></div>
+                        <div class="photo-option-text">
+                            <h6 style="color: #dc3545;">Remove Photo</h6>
+                            <p>Remove current profile photo</p>
+                        </div>
+                        <i class="fas fa-chevron-right ms-auto"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- EV Coins Modal -->
+    <div class="modal fade" id="evCoinsModal" tabindex="-1">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content">
+                <div class="modal-header border-0">
+                    <h5 class="modal-title"><i class="fas fa-coins text-warning"></i> EV Coins</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                    <div class="coin-card">
+                        <div class="coin-amount" id="modalEvCoins">0</div>
+                        <div class="coin-value">= ₹<span id="modalEvCoinsValue">0</span></div>
+                        <small>1 Coin = ₹0.10</small>
+                    </div>
+                    
+                    <h6 class="mb-3"><i class="fas fa-chart-line text-success"></i> How to Earn EV Coins</h6>
+                    <div class="earning-item">
+                        <span><i class="fas fa-motorcycle"></i> Per Ride (Base)</span>
+                        <span class="fw-bold">+15 Coins</span>
+                    </div>
+                    <div class="earning-item">
+                        <span><i class="fas fa-star"></i> 5-Star Rating</span>
+                        <span class="fw-bold">+5 Coins</span>
+                    </div>
+                    <div class="earning-item">
+                        <span><i class="fas fa-gift"></i> Refer a Friend</span>
+                        <span class="fw-bold">+50 Coins</span>
+                    </div>
+                    <div class="earning-item">
+                        <span><i class="fas fa-calendar-week"></i> Weekly Bonus (5+ rides)</span>
+                        <span class="fw-bold">+100 Coins</span>
+                    </div>
+                    <div class="earning-item">
+                        <span><i class="fas fa-calendar-month"></i> Monthly Bonus (20+ rides)</span>
+                        <span class="fw-bold">+500 Coins</span>
+                    </div>
+                    
+                    <h6 class="mb-3 mt-4"><i class="fas fa-exchange-alt text-success"></i> Redeem Options</h6>
+                    <div class="earning-item">
+                        <span><i class="fas fa-tag"></i> Ride Discount (100 Coins)</span>
+                        <span class="fw-bold">-₹10</span>
+                    </div>
+                    <div class="earning-item">
+                        <span><i class="fas fa-ticket-alt"></i> Free Ride (1000 Coins)</span>
+                        <span class="fw-bold">-₹100</span>
+                    </div>
+                    
+                    <button class="btn-save mt-3" onclick="redeemCoins()">Redeem Coins</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Hidden file inputs -->
+    <input type="file" id="galleryInput" style="display: none;" accept="image/*">
+    <input type="file" id="cameraInput" style="display: none;" accept="image/*" capture="camera">
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        // Get user data from localStorage
+        let currentUser = JSON.parse(localStorage.getItem('evgo_currentUser') || 'null');
+        
+        // EV Coins Algorithm
+        // Each ride gives 15 EV Coins
+        // 1 EV Coin = ₹0.10 value
+        
+        function calculateEVCoins(totalRides) {
+            // Base coins: 15 coins per ride
+            let baseCoins = totalRides * 15;
+            
+            // Bonus: Extra 5 coins for every 5th ride
+            let bonusCoins = Math.floor(totalRides / 5) * 25;
+            
+            // Referral bonus (stored separately)
+            let referralCoins = parseInt(localStorage.getItem('referralCoins') || '0');
+            
+            // Weekly bonus if rides >= 5 in last 7 days
+            let weeklyBonus = 0;
+            let lastWeekRides = parseInt(localStorage.getItem('lastWeekRides') || '0');
+            if (lastWeekRides >= 5) {
+                weeklyBonus = 100;
+            }
+            
+            // Monthly bonus if rides >= 20 in last 30 days
+            let monthlyBonus = 0;
+            let lastMonthRides = parseInt(localStorage.getItem('lastMonthRides') || '0');
+            if (lastMonthRides >= 20) {
+                monthlyBonus = 500;
+            }
+            
+            // Total coins
+            let totalCoins = baseCoins + bonusCoins + referralCoins + weeklyBonus + monthlyBonus;
+            
+            return totalCoins;
+        }
+        
+        function updateEVCoinsDisplay() {
+            let totalRides = parseInt(localStorage.getItem('totalRides') || profileData.totalRides);
+            let evCoins = calculateEVCoins(totalRides);
+            let coinValue = (evCoins * 0.10).toFixed(2);
+            
+            // Update badge
+            document.getElementById('evCoinsBadge').innerHTML = `${evCoins} Coins`;
+            document.getElementById('evCoinsValue').innerHTML = `₹${coinValue} value`;
+            
+            // Store for later use
+            localStorage.setItem('evCoins', evCoins);
+            
+            return evCoins;
+        }
+        
+        // Function to add coins after a ride
+        function addCoinsForRide() {
+            let currentRides = parseInt(localStorage.getItem('totalRides') || profileData.totalRides);
+            let newRides = currentRides + 1;
+            localStorage.setItem('totalRides', newRides);
+            profileData.totalRides = newRides;
+            
+            // Update display
+            document.getElementById('totalRides').innerText = newRides;
+            
+            // Update EV Coins
+            let evCoins = updateEVCoinsDisplay();
+            
+            return evCoins;
+        }
+        
+        // Function to add referral coins
+        function addReferralCoins() {
+            let currentCoins = parseInt(localStorage.getItem('referralCoins') || '0');
+            let newCoins = currentCoins + 50;
+            localStorage.setItem('referralCoins', newCoins);
+            updateEVCoinsDisplay();
+            alert('🎉 You earned 50 EV Coins for referring a friend!');
+        }
+        
+        // Redeem coins function
+        function redeemCoins() {
+            let evCoins = parseInt(localStorage.getItem('evCoins') || '0');
+            if (evCoins >= 100) {
+                let redeemAmount = Math.floor(evCoins / 100) * 10;
+                if (confirm(`Redeem ${Math.floor(evCoins / 100) * 100} EV Coins for ₹${redeemAmount} discount on your next ride?`)) {
+                    let remainingCoins = evCoins % 100;
+                    localStorage.setItem('evCoins', remainingCoins);
+                    localStorage.setItem('rideDiscount', redeemAmount);
+                    updateEVCoinsDisplay();
+                    
+                    // Close modal
+                    bootstrap.Modal.getInstance(document.getElementById('evCoinsModal')).hide();
+                    
+                    alert(`✅ Success! ₹${redeemAmount} discount added to your next ride!`);
+                }
+            } else {
+                alert(`❌ You need at least 100 EV Coins to redeem.\nCurrent: ${evCoins} Coins\nNeed: ${100 - evCoins} more coins`);
+            }
+        }
+        
+        // Profile data
+        let profileData = {
+            name: currentUser?.name || 'Shubra Jeet',
+            phone: currentUser?.phone || '9556227998',
+            email: currentUser?.email || 'shubra@evgo.com',
+            location: 'Bhubaneswar, Odisha',
+            dob: '1995-06-15',
+            gender: 'Male',
+            rating: '4.75',
+            totalRides: localStorage.getItem('totalRides') || '24',
+            savedCO2: Math.floor(parseInt(localStorage.getItem('totalRides') || '24') * 0.75),
+            profileImage: localStorage.getItem('profileImage') || null
+        };
+        
+        // Update CO2 saved based on rides
+        profileData.savedCO2 = Math.floor(parseInt(profileData.totalRides) * 0.75);
+        
+        let editModal = null;
+        let photoModal = null;
+        let evCoinsModal = null;
+
+        // Initialize modals when page loads
+        document.addEventListener('DOMContentLoaded', function() {
+            // Initialize Bootstrap modals
+            const modalElement = document.getElementById('editProfileModal');
+            if (modalElement) {
+                editModal = new bootstrap.Modal(modalElement);
+            }
+            
+            const photoModalElement = document.getElementById('photoModal');
+            if (photoModalElement) {
+                photoModal = new bootstrap.Modal(photoModalElement);
+            }
+            
+            const evCoinsModalElement = document.getElementById('evCoinsModal');
+            if (evCoinsModalElement) {
+                evCoinsModal = new bootstrap.Modal(evCoinsModalElement);
+            }
+            
+            loadProfile();
+            loadProfileImage();
+            updateEVCoinsDisplay();
+        });
+
+        // Load profile data
+        function loadProfile() {
+            document.getElementById('userName').innerText = profileData.name;
+            document.getElementById('userPhone').innerText = '+91 ' + profileData.phone;
+            document.getElementById('userLocation').innerText = profileData.location;
+            document.getElementById('userRating').innerText = profileData.rating;
+            document.getElementById('totalRides').innerText = profileData.totalRides;
+            document.getElementById('savedCO2').innerText = profileData.savedCO2;
+        }
+
+        // Load profile image from localStorage
+        function loadProfileImage() {
+            const savedImage = localStorage.getItem('profileImage');
+            const imgElement = document.getElementById('profileImage');
+            const iconElement = document.getElementById('profileIcon');
+            const removeOption = document.getElementById('removePhotoOption');
+            
+            if (savedImage) {
+                imgElement.src = savedImage;
+                imgElement.style.display = 'block';
+                iconElement.style.display = 'none';
+                if (removeOption) removeOption.style.display = 'flex';
+            } else {
+                imgElement.style.display = 'none';
+                iconElement.style.display = 'block';
+                if (removeOption) removeOption.style.display = 'none';
+            }
+        }
+
+        // Show photo options
+        function showPhotoOptions() {
+            if (photoModal) {
+                photoModal.show();
+            } else {
+                const modalElement = document.getElementById('photoModal');
+                if (modalElement) {
+                    photoModal = new bootstrap.Modal(modalElement);
+                    photoModal.show();
+                }
+            }
+        }
+
+        // Upload from gallery
+        function uploadFromGallery() {
+            const input = document.getElementById('galleryInput');
+            input.click();
+            
+            input.onchange = function(e) {
+                if (e.target.files && e.target.files[0]) {
+                    const file = e.target.files[0];
+                    const reader = new FileReader();
+                    
+                    reader.onload = function(event) {
+                        const imageData = event.target.result;
+                        saveProfileImage(imageData);
+                        
+                        if (photoModal) {
+                            photoModal.hide();
+                        }
+                    };
+                    
+                    reader.readAsDataURL(file);
+                }
+            };
+        }
+
+        // Take photo with camera
+        function takePhoto() {
+            const input = document.getElementById('cameraInput');
+            input.click();
+            
+            input.onchange = function(e) {
+                if (e.target.files && e.target.files[0]) {
+                    const file = e.target.files[0];
+                    const reader = new FileReader();
+                    
+                    reader.onload = function(event) {
+                        const imageData = event.target.result;
+                        saveProfileImage(imageData);
+                        
+                        if (photoModal) {
+                            photoModal.hide();
+                        }
+                    };
+                    
+                    reader.readAsDataURL(file);
+                }
+            };
+        }
+
+        // Save profile image
+        function saveProfileImage(imageData) {
+            localStorage.setItem('profileImage', imageData);
+            profileData.profileImage = imageData;
+            
+            const imgElement = document.getElementById('profileImage');
+            const iconElement = document.getElementById('profileIcon');
+            
+            imgElement.src = imageData;
+            imgElement.style.display = 'block';
+            iconElement.style.display = 'none';
+            
+            const removeOption = document.getElementById('removePhotoOption');
+            if (removeOption) {
+                removeOption.style.display = 'flex';
+            }
+            
+            alert('✅ Profile photo updated successfully!');
+        }
+
+        // Remove photo
+        function removePhoto() {
+            if (confirm('Are you sure you want to remove your profile photo?')) {
+                localStorage.removeItem('profileImage');
+                profileData.profileImage = null;
+                
+                const imgElement = document.getElementById('profileImage');
+                const iconElement = document.getElementById('profileIcon');
+                
+                imgElement.style.display = 'none';
+                iconElement.style.display = 'block';
+                
+                const removeOption = document.getElementById('removePhotoOption');
+                if (removeOption) {
+                    removeOption.style.display = 'none';
+                }
+                
+                if (photoModal) {
+                    photoModal.hide();
+                }
+                
+                alert('✅ Profile photo removed successfully!');
+            }
+        }
+
+        // Open edit modal
+        function openEditModal() {
+            document.getElementById('edit-name').value = profileData.name;
+            document.getElementById('edit-email').value = profileData.email;
+            document.getElementById('edit-phone').value = profileData.phone;
+            document.getElementById('edit-location').value = profileData.location;
+            document.getElementById('edit-dob').value = profileData.dob;
+            document.getElementById('edit-gender').value = profileData.gender;
+            
+            if (editModal) {
+                editModal.show();
+            } else {
+                const modalElement = document.getElementById('editProfileModal');
+                if (modalElement) {
+                    editModal = new bootstrap.Modal(modalElement);
+                    editModal.show();
+                }
+            }
+        }
+
+        // Save profile changes
+        function saveProfile() {
+            const newName = document.getElementById('edit-name').value;
+            const newEmail = document.getElementById('edit-email').value;
+            const newPhone = document.getElementById('edit-phone').value;
+            const newLocation = document.getElementById('edit-location').value;
+            const newDob = document.getElementById('edit-dob').value;
+            const newGender = document.getElementById('edit-gender').value;
+            
+            if (!newName || !newEmail || !newPhone) {
+                alert('❌ Please fill all required fields');
+                return;
+            }
+            
+            profileData.name = newName;
+            profileData.email = newEmail;
+            profileData.phone = newPhone;
+            profileData.location = newLocation;
+            profileData.dob = newDob;
+            profileData.gender = newGender;
+            
+            if (currentUser) {
+                currentUser.name = newName;
+                currentUser.email = newEmail;
+                currentUser.phone = newPhone;
+                localStorage.setItem('evgo_currentUser', JSON.stringify(currentUser));
+            } else {
+                const newUser = {
+                    id: Date.now(),
+                    name: newName,
+                    email: newEmail,
+                    phone: newPhone,
+                    type: 'user'
+                };
+                localStorage.setItem('evgo_currentUser', JSON.stringify(newUser));
+                currentUser = newUser;
+            }
+            
+            document.getElementById('userName').innerText = newName;
+            document.getElementById('userPhone').innerText = '+91 ' + newPhone;
+            document.getElementById('userLocation').innerText = newLocation;
+            
+            if (editModal) {
+                editModal.hide();
+            }
+            
+            alert('✅ Profile updated successfully!');
+        }
+
+        // EV Coins Modal
+        function showEVCoins() {
+            let evCoins = parseInt(localStorage.getItem('evCoins') || calculateEVCoins(parseInt(profileData.totalRides)));
+            let coinValue = (evCoins * 0.10).toFixed(2);
+            
+            document.getElementById('modalEvCoins').innerText = evCoins;
+            document.getElementById('modalEvCoinsValue').innerText = coinValue;
+            
+            if (evCoinsModal) {
+                evCoinsModal.show();
+            } else {
+                const modalElement = document.getElementById('evCoinsModal');
+                if (modalElement) {
+                    evCoinsModal = new bootstrap.Modal(modalElement);
+                    evCoinsModal.show();
+                }
+            }
+        }
+
+        function goBack() {
+            window.location.href = '/';
+        }
+
+        function showServices() {
+            alert('⚡ EV GO SERVICES\n\n🛵 EV Bike - ₹6/km\n🛴 EV Scooty - ₹6/km\n🚗 EV Auto - ₹9/km\n🚙 EV Cab - ₹25/km\n\n⚠️ Under 2km: +50% extra\n🎉 First Ride: 10% off\n\n✨ 100% Electric Vehicles\n🌿 Zero Emissions');
+        }
+
+        function showTravel() {
+            alert('✈️ POPULAR DESTINATIONS\n\n• Biju Patnaik Airport ✈️\n• Bhubaneswar Railway Station 🚂\n• Lingaraj Temple 🛕\n• Nandan Kanan Zoo 🦁\n• Dhauli Shanti Stupa 🕊️\n• Khandagiri Caves ⛰️');
+        }
+
+        function showHelp() {
+            alert('📞 EV Go Help Center\n\n24/7 Customer Support\n📱 +91 1800 123 4567\n📧 support@evgo.com\n\n💬 Live Chat: Available 9 AM - 9 PM\n\n📍 Office: Bhubaneswar, Odisha');
+        }
+
+        function showPayment() {
+            alert('💳 Payment Methods\n\n✅ UPI (Google Pay, PhonePe, Paytm)\n✅ Credit/Debit Cards\n✅ EV Go Wallet\n✅ Net Banking\n\n💰 Add money to wallet & get 5% cashback!');
+        }
+
+        function showMyRides() {
+            alert(`🚗 My Ride History\n\nTotal Rides: ${profileData.totalRides}\nTotal Distance: ${parseInt(profileData.totalRides) * 6.5} km\nTotal Spent: ₹${parseInt(profileData.totalRides) * 85}\nCO₂ Saved: ${profileData.savedCO2} kg\n\n🎯 EV Coins Earned: ${calculateEVCoins(parseInt(profileData.totalRides))} coins\n💰 Value: ₹${(calculateEVCoins(parseInt(profileData.totalRides)) * 0.10).toFixed(2)}`);
+        }
+
+        function showSafety() {
+            alert('🛡️ Safety First\n\n✅ Share trip details with family\n✅ Emergency SOS: 112\n✅ Real-time ride tracking\n✅ 24/7 support team\n✅ Driver background verified\n\nYour safety is our priority!');
+        }
+
+        function showReferEarn() {
+            let referCode = 'EVGO' + Math.floor(1000 + Math.random() * 9000);
+            if (confirm(`🎁 Refer & Earn\n\nYour Referral Code: ${referCode}\n\n💰 You get: ₹50 + 50 EV Coins\n👥 Friend gets: ₹50 off\n\nShare this code with friends?`)) {
+                addReferralCoins();
+            }
+        }
+
+        function showRewards() {
+            let evCoins = calculateEVCoins(parseInt(profileData.totalRides));
+            alert(`🏆 My Rewards\n\n🎯 EV Coins Balance: ${evCoins}\n💰 Coin Value: ₹${(evCoins * 0.10).toFixed(2)}\n\n🎁 Available Discounts:\n• ${Math.floor(evCoins / 100) * 10} coins = ₹${Math.floor(evCoins / 100) * 10} off\n\n⭐ Next Milestone:\n• ${100 - (evCoins % 100)} more coins for ₹10 discount`);
+        }
+
+        function showPowerPass() {
+            alert('⚡ Power Pass - Unlimited Rides\n\n📅 Weekly Pass: ₹299\n📆 Monthly Pass: ₹999\n🗓️ Yearly Pass: ₹4999\n\n✅ Unlimited rides within city\n✅ No surge pricing\n✅ Priority booking\n✅ +50% EV Coins earning\n\nSave up to 40% on daily commute!');
+        }
+
+        function showNotifications() {
+            alert('🔔 Notifications\n\n📱 Ride confirmed\n✅ Payment successful\n🎉 Special offers\n🛡️ Safety alerts\n⚡ Power Pass reminders\n\nManage preferences →');
+        }
+
+        function showSettings() {
+            alert('⚙️ App Settings\n\n🌐 Language: English\n🌙 Dark Mode: Off\n📍 Share Location: On\n🔔 Push Notifications: On\n💳 Auto-pay: Off\n🔐 Privacy Settings\n\nMore options coming soon!');
+        }
+
+        function showAbout() {
+            alert(`🚀 EV Go - Version 1.0.0\n\nIndia's 1st 100% Electric Ride Sharing Platform\n\n🌱 Mission: Zero Emissions\n⚡ Vision: Green India\n💰 Affordable Pricing\n👥 10,000+ Happy Riders\n⭐ 4.8 Average Rating\n\n🎯 Earn 15 EV Coins per ride!\n\nMade with ❤️ for a cleaner tomorrow`);
+        }
+
+        function logout() {
+            if (confirm('Are you sure you want to logout?')) {
+                localStorage.removeItem('evgo_currentUser');
+                window.location.href = '/';
+            }
+        }
+    </script>
+</body>
+</html>

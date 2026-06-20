@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+    <title>EV Go - Travel Destinations</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { font-family: 'Inter', sans-serif; background: linear-gradient(135deg, #f8f9fc 0%, #fff5e6 100%); min-height: 100vh; padding-bottom: 70px; }
+        .header { background: linear-gradient(135deg, #e67e22, #f39c12); padding: 30px 20px; color: white; position: relative; }
+        .back-btn { position: absolute; top: 20px; left: 20px; background: rgba(255,255,255,0.2); width: 40px; height: 40px; border-radius: 50%; display: flex; align-items: center; justify-content: center; cursor: pointer; transition: all 0.3s; }
+        .back-btn:hover { background: rgba(255,255,255,0.3); transform: scale(1.05); }
+        .header-content { text-align: center; margin-top: 20px; }
+        .header-icon { width: 80px; height: 80px; background: rgba(255,255,255,0.2); border-radius: 25px; display: flex; align-items: center; justify-content: center; margin: 0 auto 20px; }
+        .header-icon i { font-size: 45px; color: white; }
+        .header h1 { font-size: 32px; font-weight: 800; margin-bottom: 10px; }
+        .header p { opacity: 0.9; font-size: 14px; }
+        .search-section { padding: 20px; background: white; margin: -20px 20px 20px; border-radius: 30px; box-shadow: 0 10px 30px rgba(0,0,0,0.1); }
+        .search-input { width: 100%; padding: 15px 20px; border: 2px solid #e0e0e0; border-radius: 25px; font-size: 14px; font-family: 'Inter', sans-serif; transition: all 0.3s; }
+        .search-input:focus { outline: none; border-color: #f39c12; box-shadow: 0 0 0 3px rgba(243, 156, 18, 0.1); }
+        .categories { padding: 0 20px; margin-bottom: 30px; display: flex; gap: 12px; overflow-x: auto; scrollbar-width: none; }
+        .categories::-webkit-scrollbar { display: none; }
+        .category-btn { padding: 10px 20px; background: white; border: 2px solid #e0e0e0; border-radius: 30px; font-weight: 600; font-size: 13px; cursor: pointer; transition: all 0.3s; white-space: nowrap; }
+        .category-btn.active { background: linear-gradient(135deg, #e67e22, #f39c12); border-color: #f39c12; color: white; }
+        .destinations-container { padding: 0 20px; max-width: 1200px; margin: 0 auto; }
+        .destination-card { background: white; border-radius: 28px; overflow: hidden; margin-bottom: 25px; transition: all 0.3s; box-shadow: 0 5px 20px rgba(0,0,0,0.05); cursor: pointer; }
+        .destination-card:hover { transform: translateY(-5px); box-shadow: 0 15px 35px rgba(0,0,0,0.1); }
+        .destination-image { height: 180px; background-size: cover; background-position: center; position: relative; }
+        .destination-badge { position: absolute; top: 15px; right: 15px; background: rgba(0,0,0,0.6); color: white; padding: 5px 12px; border-radius: 20px; font-size: 11px; font-weight: 600; }
+        .destination-info { padding: 20px; }
+        .destination-info h3 { font-size: 20px; font-weight: 700; margin-bottom: 5px; color: #2d3436; }
+        .destination-location { color: #7f8c8d; font-size: 13px; margin-bottom: 10px; }
+        .destination-location i { color: #f39c12; margin-right: 5px; }
+        .destination-desc { color: #555; font-size: 13px; line-height: 1.5; margin-bottom: 15px; }
+        .destination-meta { display: flex; justify-content: space-between; align-items: center; }
+        .distance { font-size: 12px; color: #7f8c8d; }
+        .distance i { color: #00b894; }
+        .book-btn { background: linear-gradient(135deg, #e67e22, #f39c12); border: none; padding: 8px 20px; border-radius: 25px; color: white; font-weight: 600; font-size: 12px; cursor: pointer; transition: all 0.3s; }
+        .book-btn:hover { transform: scale(1.05); }
+        .bottom-nav { position: fixed; bottom: 0; left: 0; right: 0; background: white; box-shadow: 0 -2px 20px rgba(0,0,0,0.1); padding: 10px 20px; display: flex; justify-content: space-around; z-index: 999; }
+        .nav-item { text-align: center; padding: 8px 25px; cursor: pointer; transition: all 0.3s; border-radius: 30px; color: #7f8c8d; text-decoration: none; background: transparent; border: none; }
+        .nav-item:hover, .nav-item.active { background: linear-gradient(135deg, #e67e22, #f39c12); color: white; }
+        .nav-item i { font-size: 22px; display: block; margin-bottom: 5px; }
+        .nav-item span { font-size: 11px; font-weight: 600; }
+        @media (max-width: 768px) { .header h1 { font-size: 26px; } .destination-info h3 { font-size: 18px; } }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <div class="back-btn" onclick="window.location.href='/'"><i class="fas fa-arrow-left"></i></div>
+        <div class="header-content"><div class="header-icon"><i class="fas fa-map-marked-alt"></i></div><h1>Explore Destinations</h1><p>Discover amazing places with EV Go</p></div>
+    </div>
+    <div class="search-section"><input type="text" class="search-input" id="searchInput" placeholder="🔍 Search destinations..."></div>
+    <div class="categories"><button class="category-btn active" onclick="filterCategory('all', this)">All</button><button class="category-btn" onclick="filterCategory('temple', this)">🛕 Temples</button><button class="category-btn" onclick="filterCategory('nature', this)">🌿 Nature</button><button class="category-btn" onclick="filterCategory('monument', this)">🏛️ Monuments</button><button class="category-btn" onclick="filterCategory('transport', this)">✈️ Transport</button></div>
+    <div class="destinations-container" id="destinationsContainer"></div>
+    <div class="bottom-nav">
+        <button class="nav-item" onclick="window.location.href='/'"><i class="fas fa-car-side"></i><span>Ride</span></button>
+        <button class="nav-item" onclick="window.location.href='/services/'"><i class="fas fa-charging-station"></i><span>Services</span></button>
+        <button class="nav-item active" onclick="window.location.href='/travel/'"><i class="fas fa-map-marked-alt"></i><span>Travel</span></button>
+        <button class="nav-item" onclick="window.location.href='/profile/'"><i class="fas fa-user-circle"></i><span>Profile</span></button>
+    </div>
+
+    <script>
+        const destinations = [
+            { name: "Biju Patnaik International Airport", location: "Bhubaneswar, Odisha", desc: "Major international airport connecting Odisha to major cities worldwide.", image: "https://images.unsplash.com/photo-1436491865332-7a61a109cc05?w=400&h=200&fit=crop", category: "transport", distance: "5 km from city center", lat: 20.2500, lng: 85.8167 },
+            { name: "Bhubaneswar Railway Station", location: "Bhubaneswar, Odisha", desc: "Main railway station serving the capital city with excellent connectivity.", image: "https://images.unsplash.com/photo-1559508551-44b0d9f3ed2c?w=400&h=200&fit=crop", category: "transport", distance: "3 km from city center", lat: 20.2961, lng: 85.8245 },
+            { name: "Lingaraj Temple", location: "Bhubaneswar, Odisha", desc: "Ancient Hindu temple dedicated to Shiva, a masterpiece of Kalinga architecture.", image: "https://images.unsplash.com/photo-1638881306651-ef50e7a5c31b?w=400&h=200&fit=crop", category: "temple", distance: "2 km from city center", lat: 20.2390, lng: 85.8331 },
+            { name: "Nandan Kanan Zoo", location: "Bhubaneswar, Odisha", desc: "Famous zoological park with white tigers, lions, and botanical garden.", image: "https://images.unsplash.com/photo-1545558014-8692d5c3b3a4?w=400&h=200&fit=crop", category: "nature", distance: "12 km from city center", lat: 20.4015, lng: 85.8100 },
+            { name: "Dhauli Shanti Stupa", location: "Dhauli, Odisha", desc: "Peace pagoda built on the site of Kalinga War, symbolizing peace.", image: "https://images.unsplash.com/photo-1548013146-1ce6a9c72aa3?w=400&h=200&fit=crop", category: "monument", distance: "8 km from city center", lat: 20.1927, lng: 85.8395 },
+            { name: "Khandagiri Caves", location: "Bhubaneswar, Odisha", desc: "Ancient Jain rock-cut caves with beautiful carvings.", image: "https://images.unsplash.com/photo-1582510003544-4d00b7f74220?w=400&h=200&fit=crop", category: "monument", distance: "6 km from city center", lat: 20.2660, lng: 85.7850 },
+            { name: "Maa Sarala Temple", location: "Jagatsinghpur, Odisha", desc: "Famous temple dedicated to Goddess Sarala, a Shakti Peetha.", image: "https://images.unsplash.com/photo-1624329761066-269dfde1a811?w=400&h=200&fit=crop", category: "temple", distance: "45 km from city center", lat: 20.4075, lng: 86.1633 },
+            { name: "Ekamra Kanan", location: "Bhubaneswar, Odisha", desc: "Beautiful botanical garden with diverse plant species.", image: "https://images.unsplash.com/photo-1587923623987-c7e4083beb23?w=400&h=200&fit=crop", category: "nature", distance: "4 km from city center", lat: 20.2700, lng: 85.8300 }
+        ];
+        let currentCategory = 'all'; let currentSearch = '';
+        function renderDestinations() {
+            const container = document.getElementById('destinationsContainer');
+            let filtered = destinations.filter(d => (currentCategory === 'all' || d.category === currentCategory) && (!currentSearch || d.name.toLowerCase().includes(currentSearch.toLowerCase()) || d.location.toLowerCase().includes(currentSearch.toLowerCase())));
+            if (filtered.length === 0) { container.innerHTML = `<div style="text-align: center; padding: 50px;"><i class="fas fa-search" style="font-size: 50px; color: #bdc3c7;"></i><p style="margin-top: 15px; color: #7f8c8d;">No destinations found</p></div>`; return; }
+            container.innerHTML = filtered.map(dest => `<div class="destination-card" onclick="bookDestination('${dest.name}', ${dest.lat}, ${dest.lng})"><div class="destination-image" style="background-image: url('${dest.image}')"><span class="destination-badge">${dest.category.toUpperCase()}</span></div><div class="destination-info"><h3>${dest.name}</h3><div class="destination-location"><i class="fas fa-map-marker-alt"></i> ${dest.location}</div><div class="destination-desc">${dest.desc}</div><div class="destination-meta"><span class="distance"><i class="fas fa-road"></i> ${dest.distance}</span><button class="book-btn" onclick="event.stopPropagation(); bookDestination('${dest.name}', ${dest.lat}, ${dest.lng})">Book Ride →</button></div></div></div>`).join('');
+        }
+        function filterCategory(category, btn) { currentCategory = category; document.querySelectorAll('.category-btn').forEach(b => b.classList.remove('active')); btn.classList.add('active'); renderDestinations(); }
+        function bookDestination(name, lat, lng) { localStorage.setItem('bookDestination', JSON.stringify({ name: name, lat: lat, lng: lng })); window.location.href = '/'; }
+        document.getElementById('searchInput').addEventListener('input', function(e) { currentSearch = e.target.value; renderDestinations(); });
+        renderDestinations();
+    </script>
+</body>
+</html>
